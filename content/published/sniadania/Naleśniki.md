@@ -6,32 +6,32 @@ subcategories: słodkie
 draft: false
 readyToTest: false
 queued: false
-favourite: false
+favourite: true
 recipe_image: images/recipe-headers/nalesniki.avif
 date: 2025-06-19 12:00:00+00:00
 tags:
-- klasyczne
-- gerd-safe
+  - klasyczne
+  - gerd-safe
 tagline: Klasyczne naleśniki na każdą okazję!
 ingredients:
-- mąka pszenna
-- mleko
-- jajka
+  - mąka pszenna
+  - mleko
+  - jajka
 shopping_ingredients:
-- amount: 200
-  name: mąki pszennej
-  unit: g
-- amount: 250
-  name: mleka
-  unit: ml
-- amount: 2
-  name: jajka
-  note: około 120g
-  unit: szt.
-- amount: 1
-  name: oleju roślinnego lub roztopionego masła
-  note: 30g
-  unit: łyżka
+  - amount: 200
+    name: mąki pszennej
+    unit: g
+  - amount: 250
+    name: mleka
+    unit: ml
+  - amount: 2
+    name: jajka
+    note: około 120g
+    unit: szt.
+  - amount: 1
+    name: oleju roślinnego lub roztopionego masła
+    note: 30g
+    unit: łyżka
 servings: 8
 prep_time: 10
 cook: true
@@ -41,14 +41,15 @@ protein: 5
 fat: 6
 carbohydrate: 17
 diets:
-- gerd-safe
+  - gerd-safe
 fodmap:
-  notes: Mąka pszenna zawiera gluten i fruktany. Nie jest odpowiednia na diecie Low FODMAP.
+  notes: Mąka pszenna zawiera gluten i fruktany. Nie jest odpowiednia na diecie
+    Low FODMAP.
   serving_ok: Unikaj na diecie Low FODMAP
   status: false
   substitutions:
-  - mąka pszenna -> mąka ryżowa lub mąka ziemniaczana
-  - mleko -> mleko bezlaktozowe lub mleko ryżowe
+    - mąka pszenna -> mąka ryżowa lub mąka ziemniaczana
+    - mleko -> mleko bezlaktozowe lub mleko ryżowe
 ---
 
 ## Składniki
