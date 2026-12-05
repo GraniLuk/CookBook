@@ -305,6 +305,7 @@ _shared_fields:
       - { label: "mąka ryżowa", value: "mąka ryżowa" }
       - { label: "mąka typ 00", value: "mąka typ 00" }
       - { label: "mąka żytnia", value: "mąka żytnia" }
+      - { label: "nachosy", value: "nachosy" }
       - { label: "naleśniki", value: "naleśniki" }
       - { label: "napój migdałowy", value: "napój migdałowy" }
       - { label: "napój owsiany", value: "napój owsiany" }
@@ -532,6 +533,7 @@ _shared_fields:
     required: false
     options:
       - { label: "Ada Błaszczyk", value: "Ada Błaszczyk" }
+      - { label: "ada_i_lukasz", value: "ada_i_lukasz" }
       - { label: "AI Trener", value: "AI Trener" }
       - { label: "Alaantkoweblw", value: "Alaantkoweblw" }
       - { label: "Amadeusz Braksator", value: "Amadeusz Braksator" }
