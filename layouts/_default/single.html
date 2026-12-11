@@ -1,157 +1,193 @@
 {{ define "main" }}
 <div class="page-section recipe-page">
     <div class="recipe-page-container">
-        <div class="recipe-card">
-            <div class="flex recipe-hero-wrap" style="justify-content: center; position: relative;">
-                <div class="recipe-status-icons">
-                    {{ if .Params.favourite }}
-                    <span class="inline-flex items-center text-2xl text-warning">
-                        <i class="fas fa-star"></i>
-                    </span>
-                    {{ end }}
-                    {{ if .Params.queued }}
-                    <span class="inline-flex items-center text-2xl">
-                        <i class="fas fa-hourglass"></i>
-                    </span>
-                    {{ end }}
-                </div>
-                <figure class="recipe-hero">
-                    {{- $images := slice -}}
-                    {{- if and .Params.recipe_image (fileExists (printf "static/%s" .Params.recipe_image)) -}}
-                        {{- $images = $images | append .Params.recipe_image -}}
-                    {{- end -}}
-                    {{- if and .Params.recipe_image2 (fileExists (printf "static/%s" .Params.recipe_image2)) -}}
-                        {{- $images = $images | append .Params.recipe_image2 -}}
-                    {{- end -}}
-                    {{- if and .Params.recipe_image3 (fileExists (printf "static/%s" .Params.recipe_image3)) -}}
-                        {{- $images = $images | append .Params.recipe_image3 -}}
-                    {{- end -}}
+        <article class="recipe-card">
+            {{- $images := slice -}}
+            {{- if and .Params.recipe_image (fileExists (printf "static/%s" .Params.recipe_image)) -}}
+                {{- $images = $images | append .Params.recipe_image -}}
+            {{- end -}}
+            {{- if and .Params.recipe_image2 (fileExists (printf "static/%s" .Params.recipe_image2)) -}}
+                {{- $images = $images | append .Params.recipe_image2 -}}
+            {{- end -}}
+            {{- if and .Params.recipe_image3 (fileExists (printf "static/%s" .Params.recipe_image3)) -}}
+                {{- $images = $images | append .Params.recipe_image3 -}}
+            {{- end -}}
 
-                    {{- if eq (len $images) 0 -}}
-                        {{- $image_url := partial "asset-url.html" "/images/defaultImage.avif" -}}
-                        <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ .Title }}">
-                    {{- else if eq (len $images) 1 -}}
-                        {{- $image_url := partial "asset-url.html" (printf "/%s" (index $images 0)) -}}
-                        <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ .Title }}">
-                    {{- else -}}
-                        <div class="recipe-hero-slider" id="recipeHeroSlider">
-                            {{- range $index, $img := $images -}}
-                            {{- $image_url := partial "asset-url.html" (printf "/%s" $img) -}}
-                            <div class="recipe-hero-slide">
-                                <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ $.Title }} ({{ add $index 1 }})">
+            {{- $videoFileHref := "" -}}
+            {{- with .Params.video_file -}}
+                {{- $videoFileHref = partial "asset-url.html" (printf "/%s" .) -}}
+            {{- end -}}
+            {{- $videoFileHref2 := "" -}}
+            {{- with .Params.video_file2 -}}
+                {{- $videoFileHref2 = partial "asset-url.html" (printf "/%s" .) -}}
+            {{- end -}}
+            {{- $sourceHref := "" -}}
+            {{- $isYoutube := false -}}
+            {{- with .Params.link -}}
+                {{- $sourceHref = . -}}
+                {{- if or (strings.Contains (lower .) "youtube.com") (strings.Contains (lower .) "youtu.be") -}}
+                    {{- $isYoutube = true -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $modalId := printf "recipe-video-modal-%s" (anchorize .Title) -}}
+            {{- $modalId2 := printf "recipe-video-modal-%s-2" (anchorize .Title) -}}
+
+            {{- $collection := "sniadania" -}}
+            {{- if or .Params.queued (eq .Section "queued") -}}
+                {{- $collection = "queued" -}}
+            {{- end -}}
+            {{- $filePath := replace .File.Path "\\" "/" -}}
+            {{- if and (ne $collection "queued") (or (strings.Contains $filePath "content/queued/") (strings.Contains $filePath "/queued/")) -}}
+                {{- $collection = "queued" -}}
+            {{- else if or (strings.Contains $filePath "published/obiady/") (strings.Contains $filePath "/obiady/") -}}
+                {{- $collection = "obiady" -}}
+            {{- else if or (strings.Contains $filePath "published/sniadania/") (strings.Contains $filePath "/sniadania/") -}}
+                {{- $collection = "sniadania" -}}
+            {{- else if or (strings.Contains $filePath "published/kolacje/") (strings.Contains $filePath "/kolacje/") -}}
+                {{- $collection = "kolacje" -}}
+            {{- else if or (strings.Contains $filePath "published/desery/") (strings.Contains $filePath "/desery/") -}}
+                {{- $collection = "desery" -}}
+            {{- else if or (strings.Contains $filePath "published/przekaski/") (strings.Contains $filePath "/przekaski/") -}}
+                {{- $collection = "przekaski" -}}
+            {{- else if or (strings.Contains $filePath "published/salatki/") (strings.Contains $filePath "/salatki/") -}}
+                {{- $collection = "salatki" -}}
+            {{- else if or (strings.Contains $filePath "published/napoje/") (strings.Contains $filePath "/napoje/") -}}
+                {{- $collection = "napoje" -}}
+            {{- else if or (strings.Contains $filePath "published/sosy/") (strings.Contains $filePath "/sosy/") -}}
+                {{- $collection = "sosy" -}}
+            {{- end -}}
+            {{- $encodedEntry := urlquery .File.ContentBaseName -}}
+            {{- $encodedEntry = replace $encodedEntry "+" "%20" -}}
+            {{- $encodedEntry = replace $encodedEntry "%2C" "," -}}
+            {{- $editPath := printf "admin/#/collections/%s/entries/%s" $collection $encodedEntry -}}
+
+            {{/* Redesigned Editorial Split Hero Header — zero overlaps on desktop or mobile */}}
+            <header class="recipe-header-grid">
+                <div class="recipe-header-media">
+                    <figure class="recipe-hero">
+                        {{- if eq (len $images) 0 -}}
+                            {{- $image_url := partial "asset-url.html" "/images/defaultImage.avif" -}}
+                            <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ .Title }}">
+                        {{- else if eq (len $images) 1 -}}
+                            {{- $image_url := partial "asset-url.html" (printf "/%s" (index $images 0)) -}}
+                            <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ .Title }}">
+                        {{- else -}}
+                            <div class="recipe-hero-slider" id="recipeHeroSlider">
+                                {{- range $index, $img := $images -}}
+                                {{- $image_url := partial "asset-url.html" (printf "/%s" $img) -}}
+                                <div class="recipe-hero-slide">
+                                    <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ $.Title }} ({{ add $index 1 }})">
+                                </div>
+                                {{- end -}}
                             </div>
+                            <button type="button" class="recipe-hero-nav prev" id="recipeHeroPrev" aria-label="Poprzednie zdjęcie"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                            <button type="button" class="recipe-hero-nav next" id="recipeHeroNext" aria-label="Następne zdjęcie"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                            <div class="recipe-hero-indicators" id="recipeHeroIndicators">
+                                {{- range $index, $img := $images -}}
+                                <div class="indicator-dot {{ if eq $index 0 }}active{{ end }}" data-index="{{ $index }}"></div>
+                                {{- end -}}
+                            </div>
+                        {{- end -}}
+                    </figure>
+                </div>
+
+                <div class="recipe-header-info">
+                    <div class="recipe-header-badges">
+                        {{- with .Params.categories -}}
+                            {{- if reflect.IsSlice . -}}
+                                {{- range . -}}
+                                <a href='{{ printf "categories/%s/" (urlize .) | relURL }}' class="recipe-cat-chip">{{ title . }}</a>
+                                {{- end -}}
+                            {{- else -}}
+                                <a href='{{ printf "categories/%s/" (urlize .) | relURL }}' class="recipe-cat-chip">{{ title . }}</a>
                             {{- end -}}
-                        </div>
-                        <button class="recipe-hero-nav prev" id="recipeHeroPrev" aria-label="Poprzednie zdjęcie"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-                        <button class="recipe-hero-nav next" id="recipeHeroNext" aria-label="Następne zdjęcie"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-                        <div class="recipe-hero-indicators" id="recipeHeroIndicators">
-                            {{- range $index, $img := $images -}}
-                            <div class="indicator-dot {{ if eq $index 0 }}active{{ end }}" data-index="{{ $index }}"></div>
-                            {{- end -}}
-                        </div>
-                    {{- end -}}
-                    <div class="recipe-hero__gradient" aria-hidden="true"></div>
-                    <div class="recipe-hero__title">
-                        <h1 class="text-3xl font-serif font-bold text-white">{{ .Title }}</h1>
-                        <div class="fodmap-indicator">
-                            <div style="margin-top:.5rem;">{{ partial "fodmap-badge.html" . }}</div>
-                        </div>
+                        {{- end -}}
+                        {{ if .Params.favourite }}
+                        <span class="recipe-status-pill recipe-status-pill--fav">
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                            <span>Ulubiony</span>
+                        </span>
+                        {{ end }}
+                        {{ if .Params.queued }}
+                        <span class="recipe-status-pill recipe-status-pill--queued">
+                            <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+                            <span>W kolejce</span>
+                        </span>
+                        {{ end }}
+                        <span class="fodmap-indicator">
+                            {{ partial "fodmap-badge.html" . }}
+                        </span>
                     </div>
-                    {{- $videoFileHref := "" -}}
-                    {{- with .Params.video_file -}}
-                    {{- $videoFileHref = partial "asset-url.html" (printf "/%s" .) -}}
-                    {{- end -}}
-                    {{- $videoFileHref2 := "" -}}
-                    {{- with .Params.video_file2 -}}
-                    {{- $videoFileHref2 = partial "asset-url.html" (printf "/%s" .) -}}
-                    {{- end -}}
-                    {{- $youtubeHref := "" -}}
-                    {{- with .Params.link -}}
-                    {{- $youtubeHref = . -}}
-                    {{- end -}}
-                    {{- $modalId := printf "recipe-video-modal-%s" (anchorize .Title) -}}
-                    {{- $modalId2 := printf "recipe-video-modal-%s-2" (anchorize .Title) -}}
-                    {{ if or $youtubeHref $videoFileHref $videoFileHref2 }}
-                    <div id="mediaButtons" class="rounded-full media-badge media-badge--left">
-                        {{ if $youtubeHref }}
-                        <a href="{{ $youtubeHref }}" target="_blank" rel="noopener"
-                            aria-label="Otwórz wideo na YouTube">
-                            <i class="fab fa-youtube" aria-hidden="true"></i>
-                        </a>
-                        {{ end }}
-                        {{ if $videoFileHref }}
-                        <button type="button" class="unstyled-btn" aria-label="Odtwórz lokalne wideo"
-                            data-video-modal-trigger="{{ $modalId }}">
-                            <i class="fas fa-film" aria-hidden="true"></i>
-                        </button>
-                        {{ end }}
-                        {{ if $videoFileHref2 }}
-                        <button type="button" class="unstyled-btn" aria-label="Odtwórz lokalne wideo 2"
-                            data-video-modal-trigger="{{ $modalId2 }}">
-                            <i class="fas fa-film" aria-hidden="true"></i>
-                        </button>
-                        {{ end }}
-                    </div>
+
+                    <h1 class="recipe-title title">{{ .Title }}</h1>
+
+                    {{ with .Params.Tagline }}
+                    <p class="recipe-tagline">{{ . }}</p>
                     {{ end }}
-                    <div id="shareButton" class="rounded-full media-badge media-badge--right">
-                        {{- $collection := "sniadania" -}}
-                        {{- /* Prefer explicit param or page section: queued */ -}}
-                        {{- if or .Params.queued (eq .Section "queued") -}}
-                        {{- $collection = "queued" -}}
-                        {{- end -}}
-                        {{- $filePath := replace .File.Path "\\" "/" -}}
-                        {{- if and (ne $collection "queued") (or (strings.Contains $filePath "content/queued/") (strings.Contains $filePath "/queued/")) -}}
-                        {{- $collection = "queued" -}}
-                        {{- else if or (strings.Contains $filePath "published/obiady/") (strings.Contains $filePath
-                        "/obiady/") -}}
-                        {{- $collection = "obiady" -}}
-                        {{- else if or (strings.Contains $filePath "published/sniadania/") (strings.Contains $filePath
-                        "/sniadania/") -}}
-                        {{- $collection = "sniadania" -}}
-                        {{- else if or (strings.Contains $filePath "published/kolacje/") (strings.Contains $filePath
-                        "/kolacje/") -}}
-                        {{- $collection = "kolacje" -}}
-                        {{- else if or (strings.Contains $filePath "published/desery/") (strings.Contains $filePath
-                        "/desery/") -}}
-                        {{- $collection = "desery" -}}
-                        {{- else if or (strings.Contains $filePath "published/przekaski/") (strings.Contains $filePath
-                        "/przekaski/") -}}
-                        {{- $collection = "przekaski" -}}
-                        {{- else if or (strings.Contains $filePath "published/salatki/") (strings.Contains $filePath
-                        "/salatki/") -}}
-                        {{- $collection = "salatki" -}}
-                        {{- else if or (strings.Contains $filePath "published/napoje/") (strings.Contains $filePath
-                        "/napoje/") -}}
-                        {{- $collection = "napoje" -}}
-                        {{- else if or (strings.Contains $filePath "published/sosy/") (strings.Contains $filePath
-                        "/sosy/") -}}
-                        {{- $collection = "sosy" -}}
-                        {{- end -}}
-                        {{- $encodedEntry := urlquery .File.ContentBaseName -}}
-                        {{- $encodedEntry = replace $encodedEntry "+" "%20" -}}
-                        {{- $encodedEntry = replace $encodedEntry "%2C" "," -}}
-                        {{- $editPath := printf "admin/#/collections/%s/entries/%s" $collection $encodedEntry -}}
-                        <a href="{{ absURL $editPath }}"
-                            target="_blank" rel="noopener" aria-label="Edytuj przepis" title="Edytuj przepis" class="unstyled-btn">
-                            <i class="fas fa-pen-to-square" aria-hidden="true"></i>
-                        </a>
-                        <button onclick="shareRecipe()" aria-label="Udostępnij przepis" title="Udostępnij przepis" class="unstyled-btn">
-                            <i class="fas fa-share-from-square" aria-hidden="true"></i>
-                        </button>
+
+                    {{/* Interactive 5-star rating bar on clean light surface */}}
+                    <div class="recipe-rating-bar">
+                        {{ partial "rating.html" . }}
+                    </div>
+
+                    {{/* Clean non-overlapping action toolbar */}}
+                    <div class="recipe-actions">
                         {{ with .Params.shopping_ingredients }}
-                        <button type="button" class="unstyled-btn" aria-label="Dodaj przepis do listy zakupów"
+                        <button type="button" class="recipe-action-btn recipe-action-btn--primary" aria-label="Dodaj przepis do listy zakupów"
                             title="Dodaj do listy zakupów" data-shopping-action="add-recipe"
                             data-shopping-source="recipe" data-shopping-payload="shopping-recipe-data">
                             <i class="fas fa-basket-shopping" aria-hidden="true"></i>
+                            <span>Do listy zakupów</span>
                         </button>
                         {{ end }}
+                        <button type="button" onclick="shareRecipe()" class="recipe-action-btn" aria-label="Udostępnij przepis" title="Udostępnij przepis">
+                            <i class="fas fa-share-from-square" aria-hidden="true"></i>
+                            <span>Udostępnij</span>
+                        </button>
+                        {{ if $sourceHref }}
+                        <a href="{{ $sourceHref }}" target="_blank" rel="noopener"
+                            class="recipe-action-btn{{ if $isYoutube }} recipe-action-btn--youtube{{ end }}"
+                            aria-label="{{ if $isYoutube }}Otwórz wideo na YouTube{{ else }}Otwórz źródło przepisu{{ end }}"
+                            title="{{ if $isYoutube }}Otwórz wideo na YouTube{{ else }}Otwórz źródło przepisu{{ end }}">
+                            {{ if $isYoutube }}
+                            <i class="fab fa-youtube" aria-hidden="true"></i>
+                            <span>YouTube</span>
+                            {{ else }}
+                            <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            <span>Źródło</span>
+                            {{ end }}
+                        </a>
+                        {{ end }}
+                        {{ if $videoFileHref }}
+                        <button type="button" class="recipe-action-btn" aria-label="Odtwórz lokalne wideo"
+                            title="Odtwórz wideo" data-video-modal-trigger="{{ $modalId }}">
+                            <i class="fas fa-film" aria-hidden="true"></i>
+                            <span>Wideo</span>
+                        </button>
+                        {{ end }}
+                        {{ if $videoFileHref2 }}
+                        <button type="button" class="recipe-action-btn" aria-label="Odtwórz lokalne wideo 2"
+                            title="Odtwórz wideo 2" data-video-modal-trigger="{{ $modalId2 }}">
+                            <i class="fas fa-film" aria-hidden="true"></i>
+                            <span>Wideo 2</span>
+                        </button>
+                        {{ end }}
+                        <a href="{{ absURL $editPath }}" target="_blank" rel="noopener"
+                            class="recipe-action-btn recipe-action-btn--subtle" aria-label="Edytuj przepis" title="Edytuj przepis">
+                            <i class="fas fa-pen-to-square" aria-hidden="true"></i>
+                            <span>Edytuj</span>
+                        </a>
                     </div>
-                    {{/* Rating stars section */}}
-                    <div class="rating-section">
-                        {{ partial "rating.html" . }}
+
+                    {{- with .Params.tags -}}
+                    <div class="recipe-header-tags">
+                        {{- range . -}}
+                        <a href='{{ printf "tags/%s/" (urlize .) | relURL }}' class="recipe-header-tag">#{{ . }}</a>
+                        {{- end -}}
                     </div>
-                </figure>
-            </div>
+                    {{- end -}}
+                </div>
+            </header>
 
             {{ if $videoFileHref }}
             <dialog id="{{ $modalId }}" class="modal recipe-video-modal" aria-label="Odtwarzacz wideo">
@@ -193,28 +229,28 @@
             </dialog>
             {{ end }}
 
-
-
-            <div class="text-center recipe-meta recipe-meta--stats">
-                {{ partial "statstable.html" . }}
+            <div class="recipe-meta-band">
+                <div class="text-center recipe-meta recipe-meta--stats">
+                    {{ partial "statstable.html" . }}
+                </div>
+                <hr class="recipe-sep">
+                <div class="text-center recipe-meta recipe-meta--macros">
+                    {{ partial "macrostable.html" . }}
+                </div>
             </div>
-            <hr class="recipe-sep">
-            <div class="text-center recipe-meta recipe-meta--macros">
-                {{ partial "macrostable.html" . }}
-            </div>
-            <hr>
-            <p class="text-lg text-gray-600 italic"> {{ .Params.Tagline }}</p>
+
             <div class="content">
                 {{ .Content }}
             </div>
-            {{/* FODMAP panel placed after content (below nutrition tables which precede .Content) */}}
+
+            {{/* FODMAP panel placed after content */}}
             <div class="fodmap-indicator">
                 {{ partial "fodmap-panel.html" . }}
             </div>
 
             {{/* Recipe Chat Box - AI assistant */}}
             {{ partial "recipe-chat.html" . }}
-        </div>
+        </article>
     </div>
 </div>
 

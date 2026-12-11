@@ -1,0 +1,47 @@
+{{- $recipePages := where site.RegularPages "Section" "in" (slice "published" "queued") -}}
+{{- $recipeCount := len $recipePages -}}
+<footer class="site-footer" role="contentinfo">
+    <div class="site-footer__inner">
+        <div class="site-footer__brand">
+            <a href="{{ .Site.Home.RelPermalink }}" class="site-footer__logo">{{ .Site.Title }}</a>
+            <p class="site-footer__desc">
+                Domowa kolekcja sprawdzonych przepisów z wartościami odżywczymi, informacjami Low FODMAP i tygodniowym planowaniem posiłków.
+            </p>
+            <p class="site-footer__count">
+                <i class="fas fa-book-open" aria-hidden="true"></i>
+                <span>{{ $recipeCount }} {{ partial "pluralize-recipes.html" $recipeCount }} w bazie</span>
+            </p>
+        </div>
+
+        <div class="site-footer__col">
+            <h2 class="site-footer__heading">Kategorie</h2>
+            <ul class="site-footer__links">
+                <li><a href='{{ "categories/śniadania/" | relURL }}'>Śniadania</a></li>
+                <li><a href='{{ "categories/obiady/" | relURL }}'>Obiady</a></li>
+                <li><a href='{{ "categories/salatki/" | relURL }}'>Sałatki</a></li>
+                <li><a href='{{ "categories/desery/" | relURL }}'>Desery</a></li>
+                <li><a href='{{ "categories/sosy/" | relURL }}'>Sosy</a></li>
+                <li><a href='{{ "categories/napoje/" | relURL }}'>Napoje</a></li>
+            </ul>
+        </div>
+
+        <div class="site-footer__col">
+            <h2 class="site-footer__heading">Przeglądaj</h2>
+            <ul class="site-footer__links">
+                <li><a href='{{ "favourites/" | relURL }}'>Ulubione</a></li>
+                <li><a href='{{ "queued/" | relURL }}'>Kolejka</a></li>
+                <li><a href='{{ "weekly-plans/" | relURL }}'>Plany Tygodniowe</a></li>
+                <li><a href='{{ "shopping-list/" | relURL }}'>Lista zakupów</a></li>
+                <li><a href='{{ "tags/" | relURL }}'>Tagi</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="site-footer__bottom">
+        <p class="site-footer__copy">© {{ now.Year }} {{ .Site.Title }}</p>
+        <button type="button" class="site-footer__top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Wróć na górę strony">
+            <span>Wróć na górę</span>
+            <i class="fas fa-arrow-up" aria-hidden="true"></i>
+        </button>
+    </div>
+</footer>

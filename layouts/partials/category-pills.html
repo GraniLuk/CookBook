@@ -1,0 +1,28 @@
+{{/* Scrollable category pill navigation replacing unlabeled mobile swipe dots */}}
+{{- $pills := slice
+    (dict "name" "Wszystkie" "url" ("" | relURL) "icon" "fas fa-utensils" "isHome" true)
+    (dict "name" "Śniadania" "url" ("categories/śniadania/" | relURL) "icon" "fas fa-mug-hot" "match" "Śniadania")
+    (dict "name" "Obiady" "url" ("categories/obiady/" | relURL) "icon" "fas fa-bowl-food" "match" "Obiady")
+    (dict "name" "Sałatki" "url" ("categories/salatki/" | relURL) "icon" "fas fa-leaf" "match" "Sałatki")
+    (dict "name" "Desery" "url" ("categories/desery/" | relURL) "icon" "fas fa-cake-candles" "match" "Desery")
+    (dict "name" "Sosy" "url" ("categories/sosy/" | relURL) "icon" "fas fa-jar" "match" "Sosy")
+    (dict "name" "Napoje" "url" ("categories/napoje/" | relURL) "icon" "fas fa-glass-water" "match" "Napoje")
+-}}
+<nav class="category-pills" aria-label="Szybka nawigacja po kategoriach">
+    <div class="category-pills__track">
+        {{- range $pills -}}
+            {{- $isActive := false -}}
+            {{- if .isHome -}}
+                {{- $isActive = $.IsHome -}}
+            {{- else -}}
+                {{- $isActive = eq (lower $.Title) (lower .match) -}}
+            {{- end -}}
+            <a href="{{ .url }}"
+               class="category-pill{{ if $isActive }} category-pill--active{{ end }}"
+               {{ if $isActive }}aria-current="page"{{ end }}>
+                <i class="{{ .icon }}" aria-hidden="true"></i>
+                <span>{{ .name }}</span>
+            </a>
+        {{- end -}}
+    </div>
+</nav>

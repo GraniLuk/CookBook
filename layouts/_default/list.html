@@ -3,15 +3,22 @@
     <div class="page-container">
         <h1 class="title"><i class="fas fa-tag text-primary text-2xl mr-2" aria-hidden="true"></i>{{ .Title }}</h1>
         <p class="subtitle">{{ len .Data.Pages }} {{ partial "pluralize-recipes.html" (len .Data.Pages) }} z tagiem "{{ .Title }}"</p>
-        <div class="recipe-grid">
+
+        {{ partial "recipe-filters.html" (dict "showCategories" true "defaultShowTest" true) }}
+
+        <div class="recipe-grid" id="recipe-grid">
             {{ $.Scratch.Set "category" .Title }}
             {{ $pages := .Data.Pages }}
             {{ $readyToTestFalse := where $pages ".Params.readyToTest" "ne" true }}
             {{ $readyToTestTrue := where $pages ".Params.readyToTest" true }}
             {{ $sortedPages := $readyToTestFalse | append $readyToTestTrue }}
             {{ range $sortedPages }}
-            <div>
-                {{ partial "summary.html" . }} {{/* pass in the element to the partial */}}
+            <div class="recipe-grid-item"
+                 data-ingredients='{{ .Params.ingredients | jsonify }}'
+                 data-categories='{{ .Params.categories | jsonify }}'
+                 data-draft="{{ default false .Draft }}"
+                 data-ready-to-test="{{ if .Params.readyToTest }}true{{ else }}false{{ end }}">
+                {{ partial "summary.html" . }}
             </div>
             {{ end }}
         </div>

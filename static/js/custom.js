@@ -20,12 +20,54 @@ var fuseOptions = {
   ]
 };
 
-// Show alert to user
+// Show alert to user (prefer non-blocking toast banner when available)
 function showAlert(message) {
+  const alertEl = document.getElementById('alert');
+  if (alertEl) {
+    alertEl.textContent = message;
+    alertEl.classList.remove('hidden', 'alert-success');
+    alertEl.classList.add('alert-error');
+    clearTimeout(alertEl._hideTimer);
+    alertEl._hideTimer = setTimeout(() => {
+      alertEl.classList.add('hidden');
+    }, 2600);
+    return;
+  }
   if (typeof alert === 'function') {
     alert(message);
   } else {
     console.error('Alert:', message);
+  }
+}
+
+function pluralizePolishRecipes(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (n === 1) return 'przepis';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'przepisy';
+  return 'przepisów';
+}
+
+function clearSearchResults() {
+  lastSearchResult = null;
+  searchTerm = null;
+  u('#searchResults').addClass('hidden');
+  u('#content').removeClass('hidden');
+  u('#searchResultsCol').empty();
+  const emptyEl = document.getElementById('searchNoResults');
+  if (emptyEl) emptyEl.classList.add('hidden');
+  const mainInput = document.getElementById('searchTerm');
+  const mobileInput = document.getElementById('mobileSearchTerm');
+  if (mainInput) mainInput.value = '';
+  if (mobileInput) mobileInput.value = '';
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('q');
+    url.searchParams.delete('query');
+    url.searchParams.delete('search');
+    window.history.replaceState({}, '', url.toString());
+  } catch (e) {
+    // ignore
   }
 }
 
@@ -64,6 +106,11 @@ document.addEventListener('DOMContentLoaded', function () {
       u('#searchButton').trigger('click');
     }
   });
+
+  const clearBtn = document.getElementById('clearSearchBtn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', clearSearchResults);
+  }
 
   const q = getQueryParam();
   if (q && q.trim()) {
@@ -151,16 +198,22 @@ function executeSearch(searchQuery) {
       }
 
       lastSearchResult = result;
+      u('#content').addClass("hidden");
+      u('#searchResultsCol').empty();
+      u('#searchButton').removeClass("is-loading");
+      u('#searchResults').removeClass("hidden");
+
+      const metaEl = document.getElementById('searchResultsMeta');
+      const emptyEl = document.getElementById('searchNoResults');
+      if (metaEl) {
+        metaEl.textContent = `${result.length} ${pluralizePolishRecipes(result.length)} dla „${normalizedQuery}”`;
+      }
+
       if (result.length > 0) {
-        u('#content').addClass("hidden"); //hiding our main content to display the results
-        u('#searchResultsCol').empty(); // clean out any previous search results
-        u('#searchButton').removeClass("is-loading") //change our button back
-        u('#searchResults').removeClass("hidden") //show Result area
-        populateResults(result);
+        if (emptyEl) emptyEl.classList.add('hidden');
+        populateResults(result, normalizedQuery);
       } else {
-        showAlert("Nie znaleziono żadnych przepisów.")
-        u('#searchButton').removeClass("is-loading");
-        if (u('#searchTerm').first()) { u('#searchTerm').first().value = ""; }
+        if (emptyEl) emptyEl.classList.remove('hidden');
       }
     })
     .catch(err => {
@@ -170,150 +223,204 @@ function executeSearch(searchQuery) {
     });
 }
 
+function extractCleanSnippet(item, val) {
+  // Prefer clean editorial tagline when available
+  if (item.tagline && item.tagline.trim()) {
+    return item.tagline.trim();
+  }
+  const contents = (item.contents || '').replace(/\s+/g, ' ').trim();
+  if (!contents) return '';
+
+  let start = 0;
+  let end = Math.min(contents.length, 130);
+
+  if (val && Array.isArray(val.matches)) {
+    const contentMatch = val.matches.find(m => m && m.key === 'contents' && Array.isArray(m.indices) && m.indices[0]);
+    if (contentMatch) {
+      const matchStart = contentMatch.indices[0][0];
+      const matchEnd = contentMatch.indices[0][1];
+      start = Math.max(0, matchStart - 45);
+      end = Math.min(contents.length, matchEnd + 85);
+    }
+  }
+
+  // Snap start forward to a clean word boundary if mid-word
+  if (start > 0) {
+    const nextSpace = contents.indexOf(' ', start);
+    if (nextSpace !== -1 && nextSpace < end - 20) {
+      start = nextSpace + 1;
+    }
+  }
+  // Snap end backward to a clean word boundary
+  if (end < contents.length) {
+    const prevSpace = contents.lastIndexOf(' ', end);
+    if (prevSpace > start + 25) {
+      end = prevSpace;
+    }
+  }
+
+  let snippet = contents.slice(start, end).trim();
+  if (start > 0) snippet = '…' + snippet;
+  if (end < contents.length) snippet = snippet + '…';
+  return snippet;
+}
+
 function populateResults(result) {
   u('#searchResultsCol').empty();
+
+  const fodmapLabels = { yes: 'Tak', depends: 'Zależy', no: 'Nie' };
 
   Object.entries(result).forEach(entry => {
     const [idx, val] = entry;
     const item = (val && val.item) ? val.item : {};
 
-
-    const contents = item.contents || '';
-    let snippet = '';
-    if (fuseOptions.tokenize) {
-      snippet = contents.substring(0, summaryInclude * 2);
-    } else if (val && Array.isArray(val.matches)) {
-      val.matches.forEach(function (match) {
-        if (!match) return;
-        if (match.key === 'contents' && Array.isArray(match.indices) && match.indices[0]) {
-          var start = match.indices[0][0] - summaryInclude > 0 ? match.indices[0][0] - summaryInclude : 0;
-          var end = match.indices[0][1] + summaryInclude < contents.length ? match.indices[0][1] + summaryInclude : contents.length;
-          snippet += contents.substring(start, end);
-        }
-      });
-      if (snippet.length < 1) { snippet = contents.substring(0, summaryInclude * 2); }
-    } else {
-      snippet = contents.substring(0, summaryInclude * 2);
-    }
-
-    // Robust fallbacks
-    const defaultImage = '/CookBook/images/defaultImage.avif';
+    const snippet = extractCleanSnippet(item, val);
+    const defaultImage = (window.baseUrl || '/CookBook') + '/images/defaultImage.avif';
     const imageUrl = item.imageLink || defaultImage;
     const title = item.title || 'Bez tytułu';
     const link = item.permalink || '#';
-    const calories = item.calories || 0;
-    const protein = item.protein || 0;
-    const fat = item.fat || 0;
-    const carbohydrate = item.carbohydrate || 0;
+    const slug = item.slug || '';
+    const calories = item.calories ?? '–';
+    const protein = item.protein ?? '–';
+    const fat = item.fat ?? '–';
+    const carbohydrate = item.carbohydrate ?? '–';
 
-    // Build DOM nodes directly to avoid template parsing issues
+    // Match summary.html card structure 1:1
     const col = document.createElement('div');
-    col.className = 'search-result-item';
-
-    const resultWrap = document.createElement('div');
-    resultWrap.className = 'result';
-    resultWrap.id = 'summary-' + idx;
-    col.appendChild(resultWrap);
+    col.className = 'recipe-grid-item search-result-item';
+    col.id = 'summary-' + idx;
 
     const a = document.createElement('a');
     a.href = link;
-    a.style.cssText = 'color: inherit; text-decoration: none; display: block; height: 100%;';
-    resultWrap.appendChild(a);
+    a.className = 'block h-full no-underline text-inherit';
+    if (slug) a.dataset.recipeSlug = slug;
+    col.appendChild(a);
 
     const card = document.createElement('div');
-    card.className = 'card bg-base-100 shadow-md hover:shadow-xl rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1';
-    card.style.cssText = 'height: 100%; display: flex; flex-direction: column; cursor: pointer;';
+    card.className = 'card bg-base-100 shadow-md hover:shadow-xl h-full flex flex-col cursor-pointer transition-all duration-200 hover:-translate-y-1 rounded-2xl overflow-hidden';
     a.appendChild(card);
 
-    const cardImage = document.createElement('div');
-    cardImage.className = 'card-image';
-    cardImage.style.position = 'relative';
-    card.appendChild(cardImage);
-
     const figure = document.createElement('figure');
-    figure.className = 'image';
-    figure.style.cssText = 'position:relative; aspect-ratio: 1 / 1; width: 100%;';
-    cardImage.appendChild(figure);
+    figure.className = 'relative aspect-square w-full';
+    card.appendChild(figure);
 
     const img = document.createElement('img');
-    img.style.cssText = 'border-radius: 3%; width: 100%; height: 100%; object-fit: cover;';
-    img.alt = 'Zdjęcie przepisu';
+    img.className = 'rounded-t-2xl w-full h-full object-cover';
+    img.alt = 'Zdjęcie przepisu ' + title;
+    img.loading = 'lazy';
     img.src = imageUrl;
     figure.appendChild(img);
 
-    const tagOverlay = document.createElement('div');
-    tagOverlay.className = 'card-tags-overlay';
-    // Build tag badges
-    if (Array.isArray(item.tags)) {
+    if (item.queued) {
+      const priorityBadge = document.createElement('div');
+      priorityBadge.className = 'priority-badge';
+      const stars = Math.max(1, Number(item.priority) || 1);
+      for (let s = 0; s < stars; s++) {
+        const starI = document.createElement('i');
+        starI.className = 'fas fa-star';
+        priorityBadge.appendChild(starI);
+      }
+      figure.appendChild(priorityBadge);
+    }
+
+    // Hydrated rating badge (hidden when unrated, matching summary.html)
+    const ratingData = (window.recipeRatings && slug) ? window.recipeRatings[slug] : null;
+    const hasScore = ratingData && ratingData.averageRating > 0;
+    const ratingBadge = document.createElement('div');
+    ratingBadge.className = 'rating-badge' + (hasScore ? '' : ' rating-badge--empty');
+    if (slug) ratingBadge.dataset.recipeSlug = slug;
+    if (!hasScore) ratingBadge.hidden = true;
+    const rStar = document.createElement('i');
+    rStar.className = (hasScore ? 'fas' : 'far') + ' fa-star rating-badge__star';
+    rStar.setAttribute('aria-hidden', 'true');
+    const rVal = document.createElement('span');
+    rVal.className = 'rating-badge__value';
+    rVal.textContent = hasScore ? ratingData.averageRating.toFixed(1) : '–';
+    ratingBadge.appendChild(rStar);
+    ratingBadge.appendChild(rVal);
+    figure.appendChild(ratingBadge);
+
+    if (Array.isArray(item.tags) && item.tags.length > 0) {
+      const tagOverlay = document.createElement('div');
+      tagOverlay.className = 'card-tags-overlay';
       item.tags.forEach(function (t) {
         if (!t) return;
-        const slug = t.toString().toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '');
+        const tagSlug = t.toString().toLowerCase().trim().replace(/\s+/g, '-');
         const span = document.createElement('span');
         span.className = 'recipe-tag tag-link';
-        span.dataset.tag = slug;
+        span.dataset.tag = tagSlug;
         span.textContent = '#' + t;
         tagOverlay.appendChild(span);
       });
+      figure.appendChild(tagOverlay);
     }
-    figure.appendChild(tagOverlay);
 
-    const cardContent = document.createElement('div');
-    cardContent.className = 'card-content';
-    cardContent.style.cssText = 'flex-grow: 1; display: flex; flex-direction: column;';
-    card.appendChild(cardContent);
+    const cardBody = document.createElement('div');
+    cardBody.className = 'card-body flex-grow flex flex-col p-4';
+    card.appendChild(cardBody);
 
-    const mediaContent = document.createElement('div');
-    mediaContent.className = 'media-content';
-    mediaContent.style.cssText = 'height: 4em; display: flex; align-items: center;';
-    cardContent.appendChild(mediaContent);
-
+    const titleRow = document.createElement('div');
+    titleRow.className = 'flex items-center justify-between gap-2 min-h-[3.25rem]';
     const titleP = document.createElement('p');
-    titleP.className = 'text-xl font-serif text-center';
-    titleP.style.cssText = 'width: 100%; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;';
+    titleP.className = 'text-lg font-heading text-center flex-1 m-0 line-clamp-2';
     titleP.textContent = title;
-    mediaContent.appendChild(titleP);
+    titleRow.appendChild(titleP);
 
-    const contentDiv = document.createElement('div');
-    contentDiv.className = 'content';
-    contentDiv.style.cssText = 'flex-grow: 1; display: flex; flex-direction: column;';
-    cardContent.appendChild(contentDiv);
+    if (item.fodmapStatus) {
+      const fodmapWrap = document.createElement('span');
+      fodmapWrap.className = 'fodmap-indicator flex-shrink-0';
+      const badge = document.createElement('span');
+      badge.className = 'fodmap-badge fodmap--' + item.fodmapStatus;
+      const statusText = fodmapLabels[item.fodmapStatus] || item.fodmapStatus;
+      const fullLabel = 'Low FODMAP: ' + statusText;
+      badge.title = fullLabel;
+      badge.setAttribute('aria-label', fullLabel);
+      const leaf = document.createElement('i');
+      leaf.className = 'fas fa-leaf';
+      leaf.setAttribute('aria-hidden', 'true');
+      badge.appendChild(leaf);
+      fodmapWrap.appendChild(badge);
+      titleRow.appendChild(fodmapWrap);
+    }
+    cardBody.appendChild(titleRow);
 
-    const snippetWrap = document.createElement('div');
-    snippetWrap.style.cssText = 'height: 4.5em; margin-bottom: 0.5em;';
-    const snippetP = document.createElement('p');
-    snippetP.className = 'is-small';
-    snippetP.style.cssText = 'display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0;';
-    snippetP.textContent = snippet || '';
-    snippetWrap.appendChild(snippetP);
-    contentDiv.appendChild(snippetWrap);
+    if (snippet) {
+      const snippetP = document.createElement('p');
+      snippetP.className = 'search-card-snippet';
+      snippetP.textContent = snippet;
+      cardBody.appendChild(snippetP);
+    }
 
     const macrosWrapOuter = document.createElement('div');
-    macrosWrapOuter.style.cssText = 'height: 3em; display: flex; justify-content: center; align-items: center; margin-top: .2em;';
+    macrosWrapOuter.className = 'mt-auto pt-2 flex justify-center items-center';
     const macrosWrap = document.createElement('div');
-    macrosWrap.style.cssText = 'display: flex; flex-wrap: wrap; gap: 1em; font-size: 0.8em; align-items: center; justify-content: center;';
+    macrosWrap.className = 'recipe-card-macros';
 
-    const makeMetric = (iconClass, color, value, suffix) => {
+    const makeMetric = (iconClass, color, value, suffix, spaceSuffix) => {
       const span = document.createElement('span');
-      span.style.cssText = 'display: flex; align-items: center; gap: 0.3em;';
+      span.className = 'flex items-center gap-1';
       const i = document.createElement('i');
       i.className = iconClass;
       i.style.color = color;
+      i.setAttribute('aria-hidden', 'true');
       const strong = document.createElement('strong');
-      strong.textContent = String(value) + (suffix || '');
+      strong.textContent = spaceSuffix ? String(value) : (String(value) + (suffix || ''));
       span.appendChild(i);
       span.appendChild(strong);
+      if (spaceSuffix && suffix) {
+        span.appendChild(document.createTextNode(' ' + suffix));
+      }
       return span;
     };
 
-    macrosWrap.appendChild(makeMetric('fas fa-fire', '#ff6b35', calories, ' kcal'));
-    macrosWrap.appendChild(makeMetric('fas fa-dumbbell', '#4ecdc4', protein, 'g'));
-    macrosWrap.appendChild(makeMetric('fas fa-droplet', '#45b7d1', fat, 'g'));
-    macrosWrap.appendChild(makeMetric('fas fa-wheat-awn', '#f9ca24', carbohydrate, 'g'));
+    macrosWrap.appendChild(makeMetric('fas fa-fire', '#ff6b35', calories, 'kcal', true));
+    macrosWrap.appendChild(makeMetric('fas fa-dumbbell', '#4ecdc4', protein, 'g', false));
+    macrosWrap.appendChild(makeMetric('fas fa-droplet', '#687935', fat, 'g', false));
+    macrosWrap.appendChild(makeMetric('fas fa-wheat-awn', '#f9ca24', carbohydrate, 'g', false));
 
     macrosWrapOuter.appendChild(macrosWrap);
-    contentDiv.appendChild(macrosWrapOuter);
+    cardBody.appendChild(macrosWrapOuter);
 
-    // Append to results column
     u('#searchResultsCol').append(col);
   });
 }

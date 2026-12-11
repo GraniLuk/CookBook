@@ -13,7 +13,7 @@
     let isExpanded = false;
     let hasOpenedFilter = false;     // Track if filter has been opened
     let showOfficialRecipes = true;  // Official recipes filter state (default: true)
-    let showTestRecipes = false;     // Test recipes filter state (readyToTest) - hidden by default
+    let showTestRecipes = false;     // Test recipes filter state (readyToTest)
 
     // Initialize the filter on page load
     function init() {
@@ -23,6 +23,18 @@
         if (totalRecipes === 0) {
             // No recipe cards on this page (e.g., single recipe page) - silently exit
             return;
+        }
+
+        // Respect page-level default for test recipes (true on category/tag pages, false on home)
+        const filterContainer = document.getElementById('filterContainer');
+        const defaultShowTest = filterContainer && filterContainer.getAttribute('data-default-show-test') === 'true';
+        showTestRecipes = defaultShowTest;
+        if (defaultShowTest) {
+            hasOpenedFilter = true;
+        }
+        const testCheckbox = document.getElementById('showTestCheckbox');
+        if (testCheckbox) {
+            testCheckbox.checked = showTestRecipes;
         }
 
         // Debug: Log draft status
@@ -321,15 +333,10 @@
         if (filterExpanded && filterToggle) {
             filterExpanded.style.display = 'block';
             filterToggle.setAttribute('data-expanded', 'true');
+            filterToggle.setAttribute('aria-expanded', 'true');
+            filterToggle.classList.add('is-active');
             isExpanded = true;
-
-            // On first open, enable test recipes filter to match the checked checkbox
-            if (!hasOpenedFilter) {
-                hasOpenedFilter = true;
-                showTestRecipes = true;
-                console.log('Filter opened for first time - enabling test recipes');
-                filterRecipes();
-            }
+            hasOpenedFilter = true;
         }
     }
 
@@ -341,6 +348,8 @@
         if (filterExpanded && filterToggle) {
             filterExpanded.style.display = 'none';
             filterToggle.removeAttribute('data-expanded');
+            filterToggle.setAttribute('aria-expanded', 'false');
+            filterToggle.classList.remove('is-active');
             isExpanded = false;
         }
     }

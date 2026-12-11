@@ -11,7 +11,11 @@
     {{ $sortedPages = $sortedPages | append (dict "page" . "key" $sortKey) }}
 {{ end }}
 {{ range sort $sortedPages "key" }}
-<div{{ if $columnClass }} class="{{ $columnClass }}"{{ end }}>
+<div class="recipe-grid-item{{ if $columnClass }} {{ $columnClass }}{{ end }}"
+     data-ingredients='{{ .page.Params.ingredients | jsonify }}'
+     data-categories='{{ .page.Params.categories | jsonify }}'
+     data-draft="{{ default false .page.Draft }}"
+     data-ready-to-test="{{ if .page.Params.readyToTest }}true{{ else }}false{{ end }}">
 {{ partial $template .page }}
 </div>
 {{ end }}

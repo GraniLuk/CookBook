@@ -447,10 +447,25 @@
     widget.hidden = false;
 
     if (toggle && panel) {
-      toggle.addEventListener("click", () => {
+      toggle.addEventListener("click", (event) => {
+        event.stopPropagation();
         const isOpen = !panel.hidden;
         panel.hidden = isOpen;
         toggle.setAttribute("aria-expanded", String(!isOpen));
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!panel.hidden && !widget.contains(event.target)) {
+          panel.hidden = true;
+          toggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !panel.hidden) {
+          panel.hidden = true;
+          toggle.setAttribute("aria-expanded", "false");
+        }
       });
     }
 

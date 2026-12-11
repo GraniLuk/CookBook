@@ -43,22 +43,20 @@
                                                                 {{ end }}
                                                                 </span>
             </div>
-            <div class="flex-grow flex flex-col">
-                <div class="h-12 flex justify-center items-center mt-1">
-                    <div class="flex flex-wrap gap-3 text-sm items-center justify-center">
-                        <span class="flex items-center gap-1">
-                            <i class="fas fa-fire" style="color: #ff6b35;"></i><strong>{{ $.Params.calories }}</strong> kcal
-                        </span>
-                        <span class="flex items-center gap-1">
-                            <i class="fas fa-dumbbell" style="color: #4ecdc4;"></i><strong>{{ $.Params.protein }}g</strong>
-                        </span>
-                        <span class="flex items-center gap-1">
-                            <i class="fas fa-droplet" style="color: #687935;"></i><strong>{{ $.Params.fat }}g</strong>
-                        </span>
-                        <span class="flex items-center gap-1">
-                            <i class="fas fa-wheat-awn" style="color: #f9ca24;"></i><strong>{{ $.Params.carbohydrate }}g</strong>
-                        </span>
-                    </div>
+            <div class="mt-auto pt-2 flex justify-center items-center">
+                <div class="recipe-card-macros">
+                    <span class="flex items-center gap-1">
+                        <i class="fas fa-fire" style="color: #ff6b35;" aria-hidden="true"></i><strong>{{ $.Params.calories }}</strong> kcal
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <i class="fas fa-dumbbell" style="color: #4ecdc4;" aria-hidden="true"></i><strong>{{ $.Params.protein }}g</strong>
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <i class="fas fa-droplet" style="color: #687935;" aria-hidden="true"></i><strong>{{ $.Params.fat }}g</strong>
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <i class="fas fa-wheat-awn" style="color: #f9ca24;" aria-hidden="true"></i><strong>{{ $.Params.carbohydrate }}g</strong>
+                    </span>
                 </div>
             </div>
         </div>

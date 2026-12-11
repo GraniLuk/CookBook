@@ -1,0 +1,105 @@
+{{/* Reusable recipe filter & sort bar for homepage, categories, subcategories, and tag listings */}}
+{{- $showCategories := true -}}
+{{- $defaultShowTest := false -}}
+{{- if reflect.IsMap . -}}
+    {{- if isset . "showCategories" -}}{{- $showCategories = .showCategories -}}{{- end -}}
+    {{- if isset . "defaultShowTest" -}}{{- $defaultShowTest = .defaultShowTest -}}{{- end -}}
+{{- end -}}
+<div class="filter-wrapper" id="filterContainer" data-default-show-test="{{ if $defaultShowTest }}true{{ else }}false{{ end }}">
+    <div class="filter-compact" id="filterCompact">
+        <button type="button" class="btn btn-sm btn-ghost filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="filterExpanded">
+            <span class="inline-flex items-center text-sm">
+                <i class="fas fa-sliders" aria-hidden="true"></i>
+            </span>
+            <span>Filtruj i sortuj</span>
+            <span class="inline-flex items-center text-sm">
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </span>
+        </button>
+        <div id="quickFilterStatus" class="quick-filter-status"></div>
+    </div>
+    <div class="filter-expanded box" id="filterExpanded" style="display: none;">
+        <div class="flex justify-between items-center mb-3">
+            <h2 class="text-base font-serif mb-0">Filtruj i sortuj przepisy</h2>
+            <button type="button" id="closeFilter" aria-label="Zamknij filtry" title="Zamknij filtry">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- Recipe Type Filter Checkboxes -->
+        <div class="field mb-4">
+            <label class="label text-sm mb-2">Pokaż przepisy:</label>
+            <div class="control flex flex-wrap gap-x-5 gap-y-2">
+                <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" id="showOfficialCheckbox" checked>
+                    <span class="ml-2">Oficjalne przepisy</span>
+                </label>
+                <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" id="showTestCheckbox" {{ if $defaultShowTest }}checked{{ end }}>
+                    <span class="ml-2">Przepisy testowe</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            {{ if $showCategories }}
+            <div class="control">
+                <details class="dropdown" id="categoryDropdown">
+                    <summary class="btn btn-sm btn-ghost rounded">
+                        <span>Wybierz kategorie</span>
+                        <i class="fas fa-angle-down ml-1 text-xs" aria-hidden="true"></i>
+                    </summary>
+                    <div class="dropdown-content bg-base-100 rounded shadow-md border border-base-300 mt-1 min-w-[200px] max-h-[250px] overflow-y-auto">
+                        <div class="px-2 py-1.5 border-b border-base-200">
+                            <div class="flex items-center gap-1.5">
+                                <i class="fas fa-search text-xs text-base-content/50" aria-hidden="true"></i>
+                                <input class="bg-transparent border-none outline-none text-sm flex-1 py-0.5" type="text" id="categorySearch"
+                                    placeholder="Szukaj..." aria-label="Szukaj kategorii">
+                            </div>
+                        </div>
+                        <div id="categoryList"></div>
+                    </div>
+                </details>
+            </div>
+            {{ end }}
+            <div class="control">
+                <details class="dropdown" id="ingredientDropdown">
+                    <summary class="btn btn-sm btn-ghost rounded">
+                        <span>Wybierz składniki</span>
+                        <i class="fas fa-angle-down ml-1 text-xs" aria-hidden="true"></i>
+                    </summary>
+                    <div class="dropdown-content bg-base-100 rounded shadow-md border border-base-300 mt-1 min-w-[200px] max-h-[250px] overflow-y-auto">
+                        <div class="px-2 py-1.5 border-b border-base-200">
+                            <div class="flex items-center gap-1.5">
+                                <i class="fas fa-search text-xs text-base-content/50" aria-hidden="true"></i>
+                                <input class="bg-transparent border-none outline-none text-sm flex-1 py-0.5" type="text" id="ingredientSearch"
+                                    placeholder="Szukaj..." aria-label="Szukaj składników">
+                            </div>
+                        </div>
+                        <div id="ingredientList"></div>
+                    </div>
+                </details>
+            </div>
+            <div class="control">
+                <button type="button" class="btn btn-sm btn-ghost" id="clearFilters">
+                    <span class="inline-flex items-center text-sm">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </span>
+                    <span>Wyczyść</span>
+                </button>
+            </div>
+            <div class="control">
+                <select id="sortSelect" class="select select-bordered select-sm" aria-label="Sortowanie przepisów">
+                    <option value="default">Sortuj: Domyślnie</option>
+                    <option value="rating-desc">Sortuj: Ocena ↓</option>
+                    <option value="rating-asc">Sortuj: Ocena ↑</option>
+                </select>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3" id="selectedCategories"></div>
+        <div class="flex flex-wrap gap-2 mt-2" id="selectedIngredients"></div>
+        <div class="alert alert-info text-sm mt-3" id="filterResults">
+            <p id="resultsCount">Pokazuję wszystkie przepisy</p>
+        </div>
+    </div>
+</div>

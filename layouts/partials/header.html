@@ -1,9 +1,9 @@
 <nav class="navbar bg-primary text-primary-content sticky top-0 z-50 shadow-md min-h-14" role="navigation" aria-label="Główna nawigacja">
     <div class="navbar-start">
-        <!-- Mobile menu button -->
-        <div class="dropdown xl:hidden">
-            <label tabindex="0" id="navBarButton" class="btn btn-ghost btn-circle" aria-label="Otwórz menu" title="Menu">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <!-- Mobile menu button (hidden at lg / 1024px and up) -->
+        <div class="dropdown lg:hidden">
+            <label tabindex="0" id="navBarButton" class="btn btn-ghost btn-circle btn-sm navbar-icon-btn" aria-label="Otwórz menu" title="Menu">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
             </label>
@@ -14,7 +14,7 @@
                             <li>
                                 <details>
                                     <summary>
-                                        {{ if .Pre }}<i class="{{ .Pre }} mr-2"></i>{{ end }}
+                                        {{ if .Pre }}<i class="{{ .Pre }} mr-2" aria-hidden="true"></i>{{ end }}
                                         {{ .Name }}
                                     </summary>
                                     <ul>
@@ -23,13 +23,13 @@
                                                 <li>
                                                     <details>
                                                         <summary>
-                                                            {{ if .Pre }}<i class="{{ .Pre }} mr-2"></i>{{ end }}
+                                                            {{ if .Pre }}<i class="{{ .Pre }} mr-2" aria-hidden="true"></i>{{ end }}
                                                             {{ .Name }}
                                                         </summary>
                                                         <ul>
                                                             {{ range .Children }}
                                                                 <li><a href="{{ .URL }}">
-                                                                    {{ if .Pre }}<i class="{{ .Pre }} mr-2"></i>{{ end }}
+                                                                    {{ if .Pre }}<i class="{{ .Pre }} mr-2" aria-hidden="true"></i>{{ end }}
                                                                     {{ .Name }}
                                                                 </a></li>
                                                             {{ end }}
@@ -38,7 +38,7 @@
                                                 </li>
                                             {{ else }}
                                                 <li><a href="{{ .URL }}">
-                                                    {{ if .Pre }}<i class="{{ .Pre }} mr-2"></i>{{ end }}
+                                                    {{ if .Pre }}<i class="{{ .Pre }} mr-2" aria-hidden="true"></i>{{ end }}
                                                     {{ .Name }}
                                                 </a></li>
                                             {{ end }}
@@ -48,7 +48,7 @@
                             </li>
                         {{ else }}
                             <li><a href="{{ .URL }}">
-                                {{ if .Pre }}<i class="{{ .Pre }} mr-2"></i>{{ end }}
+                                {{ if .Pre }}<i class="{{ .Pre }} mr-2" aria-hidden="true"></i>{{ end }}
                                 {{ .Name }}
                             </a></li>
                         {{ end }}
@@ -56,28 +56,30 @@
                 {{ end }}
             </ul>
         </div>
-        
+
         <!-- Logo -->
-        <a href="{{ .Site.Home.RelPermalink }}" class="btn btn-ghost text-xl normal-case px-2">
+        <a href="{{ .Site.Home.RelPermalink }}" class="btn btn-ghost text-xl normal-case px-2 navbar-brand-link" aria-label="{{ .Site.Title }}">
             {{ with .Site.Params.logo }}
-                <img src="{{ .filename }}" width="{{ .width }}" height="{{ .height }}" alt="Logo">
+                <img src="{{ .filename }}" width="{{ .width }}" height="{{ .height }}" alt="{{ $.Site.Title }}" class="navbar-logo">
             {{ else }}
                 <span class="font-heading">{{ .Site.Params.navText.text }}</span>
             {{ end }}
         </a>
     </div>
-    
-    <!-- Desktop menu -->
+
+    <!-- Desktop menu (visible at 1024px and up) -->
     <div class="navbar-center responsive-desktop-menu items-center">
         <ul class="menu menu-horizontal px-1">
             {{ with site.Menus.main }}
                 {{ range . }}
+                    {{/* Keep desktop top bar focused: logo links home and shopping basket is in navbar-end */}}
+                    {{ if in (slice "Strona Główna" "Lista zakupów") .Name }}{{ continue }}{{ end }}
                     {{ if .HasChildren }}
                         <li>
                             <details>
                                 <summary>
-                                    {{ if .Pre }}<i class="{{ .Pre }} mr-1"></i>{{ end }}
-                                    {{ .Name }}
+                                    {{ if .Pre }}<i class="{{ .Pre }} navbar-menu-icon" aria-hidden="true"></i>{{ end }}
+                                    <span>{{ .Name }}</span>
                                 </summary>
                                 <ul class="bg-base-100 text-base-content rounded-box shadow-lg z-[100] w-52 p-2">
                                     {{ range .Children }}
@@ -85,13 +87,13 @@
                                             <li>
                                                 <details>
                                                     <summary>
-                                                        {{ if .Pre }}<i class="{{ .Pre }} mr-1"></i>{{ end }}
+                                                        {{ if .Pre }}<i class="{{ .Pre }} mr-1" aria-hidden="true"></i>{{ end }}
                                                         {{ .Name }}
                                                     </summary>
                                                     <ul style="position: absolute; left: 100%; top: 0; background-color: #ffffff; color: #2d2a26; padding: 0.5rem; border-radius: 0.5rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); z-index: 100; width: 13rem;">
                                                         {{ range .Children }}
                                                             <li><a href="{{ .URL }}">
-                                                                {{ if .Pre }}<i class="{{ .Pre }} mr-1"></i>{{ end }}
+                                                                {{ if .Pre }}<i class="{{ .Pre }} mr-1" aria-hidden="true"></i>{{ end }}
                                                                 {{ .Name }}
                                                             </a></li>
                                                         {{ end }}
@@ -100,7 +102,7 @@
                                             </li>
                                         {{ else }}
                                             <li><a href="{{ .URL }}">
-                                                {{ if .Pre }}<i class="{{ .Pre }} mr-1"></i>{{ end }}
+                                                {{ if .Pre }}<i class="{{ .Pre }} mr-1" aria-hidden="true"></i>{{ end }}
                                                 {{ .Name }}
                                             </a></li>
                                         {{ end }}
@@ -111,8 +113,8 @@
                     {{ else }}
                         <li>
                             <a href="{{ .URL }}" {{ if $.IsMenuCurrent .Menu . }}class="active"{{ end }}>
-                                {{ if .Pre }}<i class="{{ .Pre }} mr-1"></i>{{ end }}
-                                {{ .Name }}
+                                {{ if .Pre }}<i class="{{ .Pre }} navbar-menu-icon" aria-hidden="true"></i>{{ end }}
+                                <span>{{ .Name }}</span>
                             </a>
                         </li>
                     {{ end }}
@@ -120,18 +122,19 @@
             {{ end }}
         </ul>
     </div>
-    
-    <!-- Right side: FODMAP toggle + Search -->
-    <div class="navbar-end gap-2">
-        <button id="fodmap-toggle-icon" type="button" class="btn btn-ghost btn-circle btn-sm" title="Pokaż/ukryj informacje Low FODMAP" aria-label="Pokaż lub ukryj informacje Low FODMAP">
+
+    <!-- Right side: Shopping List + FODMAP toggle + Search -->
+    <div class="navbar-end gap-1.5">
+        {{- partial "shopping-widget.html" . -}}
+        <button id="fodmap-toggle-icon" type="button" class="btn btn-ghost btn-circle btn-sm navbar-icon-btn" title="Pokaż/ukryj informacje Low FODMAP" aria-label="Pokaż lub ukryj informacje Low FODMAP">
             <i class="fas fa-leaf" aria-hidden="true"></i>
         </button>
-        <div class="hidden sm:flex join">
-            <input class="input input-bordered input-sm join-item w-32 lg:w-44 text-base-content" id="searchTerm" type="text" placeholder="Szukaj przepisów..." aria-label="Szukaj przepisów">
+        <div class="hidden sm:flex join navbar-search-join">
+            <input class="input input-bordered input-sm join-item w-32 lg:w-40 xl:w-48 text-base-content" id="searchTerm" type="text" placeholder="Szukaj przepisów..." aria-label="Szukaj przepisów">
             <button id="searchButton" type="button" class="btn btn-secondary btn-sm join-item">Szukaj</button>
         </div>
         <!-- Mobile search button -->
-        <button id="mobileSearchBtn" type="button" class="btn btn-ghost btn-circle btn-sm sm:hidden" aria-label="Szukaj przepisów" title="Szukaj przepisów">
+        <button id="mobileSearchBtn" type="button" class="btn btn-ghost btn-circle btn-sm sm:hidden navbar-icon-btn" aria-label="Szukaj przepisów" title="Szukaj przepisów">
             <i class="fas fa-search" aria-hidden="true"></i>
         </button>
     </div>

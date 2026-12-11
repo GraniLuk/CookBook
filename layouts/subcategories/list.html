@@ -1,11 +1,15 @@
 {{ define "main" }}
 <div class="page-section">
     <div class="page-container">
+        {{ partial "category-pills.html" . }}
 
         <h1 class="title">{{ .Title }}</h1>
         <p class="subtitle">{{ len .Pages }} {{ partial "pluralize-recipes.html" (len .Pages) }} w
             podkategorii "{{ .Title }}" ze śniadań</p>
-        <div class="recipe-grid">
+
+        {{ partial "recipe-filters.html" (dict "showCategories" false "defaultShowTest" true) }}
+
+        <div class="recipe-grid" id="recipe-grid">
             {{ partial "sorted-recipes.html" (dict "pages" .Pages "template" "summary.html" "columnClass" "") }}
         </div>
     </div>

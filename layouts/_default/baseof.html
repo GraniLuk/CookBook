@@ -1,15 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="pl">
     {{- partial "head.html" . -}}
-    <body>
+    <body class="min-h-screen flex flex-col">
         {{- partial "alert.html" -}}
         {{- partial "header.html" . -}}
         {{- partial "searchResults.html" -}}
-        <div id="content">
+        <main id="content" class="flex-1">
         {{- block "main" . }}{{ end }}
-        </div>
+        </main>
         {{- partial "footer.html" . -}}
-        {{- partial "shopping-widget.html" . -}}
         {{- partial "script.html" . -}}
     </body>
 </html>

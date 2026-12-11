@@ -7,29 +7,16 @@
 /* Google Fonts import (also referenced in main.css @theme) */
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Mulish:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap');
 
-/* Responsive desktop menu - show only at 1450px and above to avoid logo overlap */
-@media (max-width: 1449px) {
+/* Responsive desktop menu - show starting at 1024px (lg) */
+@media (max-width: 1023px) {
     nav.navbar .navbar-center.responsive-desktop-menu {
         display: none !important;
     }
 }
 
-@media (min-width: 1450px) {
+@media (min-width: 1024px) {
     nav.navbar .navbar-center.responsive-desktop-menu {
         display: flex !important;
-    }
-}
-
-/* Custom XL breakpoint for hamburger menu - aligns with desktop menu breakpoint */
-@media (max-width: 1449px) {
-    .xl\:hidden {
-        display: block !important;
-    }
-}
-
-@media (min-width: 1450px) {
-    .xl\:hidden {
-        display: none !important;
     }
 }
 
@@ -194,52 +181,4 @@ li {
     }
 }
 
-/* ===========================================
-   Category Swipe Navigation Dots (Mobile)
-   =========================================== */
-
-.category-nav-dots {
-    display: none;
-    /* Hidden by default, shown on mobile */
-    justify-content: center;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 0;
-    margin-bottom: 0.5rem;
-}
-
-.category-nav-dots .dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background-color: #d1d5db;
-    /* gray-300 */
-    transition: all 0.2s ease;
-    cursor: pointer;
-    border: none;
-    display: block;
-}
-
-.category-nav-dots .dot:hover {
-    background-color: #9ca3af;
-    /* gray-400 */
-    transform: scale(1.1);
-}
-
-.category-nav-dots .dot.active {
-    background-color: #10b981;
-    /* primary green */
-    transform: scale(1.25);
-}
-
-.category-nav-dots .dot.active:hover {
-    background-color: #059669;
-    /* darker green */
-}
-
-/* Show dots only on mobile/tablet */
-@media screen and (max-width: 768px) {
-    .category-nav-dots {
-        display: flex;
-    }
-}
+/* Category pills replaced legacy mobile dots; styles live in assets/css/main.css */

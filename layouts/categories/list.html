@@ -1,25 +1,7 @@
 {{ define "main" }}
 <div class="page-section">
     <div class="page-container">
-        {{/* Category navigation dots for mobile swipe */}}
-        {{ $categories := slice 
-            (dict "name" "Śniadania" "slug" "śniadania")
-            (dict "name" "Obiady" "slug" "obiady")
-            (dict "name" "Sałatki" "slug" "salatki")
-            (dict "name" "Desery" "slug" "desery")
-            (dict "name" "Sosy" "slug" "sosy")
-            (dict "name" "Napoje" "slug" "napoje")
-        }}
-        <nav class="category-nav-dots" aria-label="Nawigacja kategorii">
-            {{ range $categories }}
-            <a href='{{ partial "asset-url.html" (printf "/categories/%s/" .slug) | replaceRE "\\?v=.*" "" }}'
-               class="dot{{ if eq $.Title .name }} active{{ end }}"
-               title="{{ .name }}"
-               aria-label="{{ .name }}"
-               {{ if eq $.Title .name }}aria-current="page"{{ end }}>
-            </a>
-            {{ end }}
-        </nav>
+        {{ partial "category-pills.html" . }}
 
         <h1 class="title">{{ .Title }}</h1>
         <p class="subtitle">{{ len .Pages }} {{ partial "pluralize-recipes.html" (len .Pages) }} w kategorii
@@ -40,7 +22,10 @@
             </div>
         </div>
         {{ end }}
-        <div class="recipe-grid">
+
+        {{ partial "recipe-filters.html" (dict "showCategories" false "defaultShowTest" true) }}
+
+        <div class="recipe-grid" id="recipe-grid">
             {{ partial "sorted-recipes.html" (dict "pages" .Pages "template" "summary.html" "columnClass" "") }}
         </div>
     </div>

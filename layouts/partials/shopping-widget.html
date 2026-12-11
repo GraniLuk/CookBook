@@ -1,7 +1,7 @@
 {{ if ne .Section "shopping-list" }}
-<div class="shopping-widget" id="shopping-widget" data-shopping-widget>
-    <button type="button" class="shopping-widget__button" id="shopping-widget-toggle"
-        aria-label="Lista zakupów" aria-expanded="false" aria-controls="shopping-widget-panel">
+<div class="shopping-widget shopping-widget--header" id="shopping-widget" data-shopping-widget>
+    <button type="button" class="btn btn-ghost btn-circle btn-sm shopping-widget__button" id="shopping-widget-toggle"
+        aria-label="Lista zakupów" title="Lista zakupów" aria-expanded="false" aria-controls="shopping-widget-panel">
         <i class="fas fa-basket-shopping" aria-hidden="true"></i>
         <span class="shopping-widget__count" id="shopping-widget-count" hidden>0</span>
     </button>
@@ -13,7 +13,7 @@
             </button>
         </div>
         <div class="shopping-widget__body" id="shopping-widget-body">Otwórz listę zakupów albo zaloguj się, aby zobaczyć podgląd.</div>
-        <a href="{{ partial "asset-url.html" "/shopping-list/" }}" class="btn btn-primary btn-sm shopping-widget__link">
+        <a href='{{ "shopping-list/" | relURL }}' class="btn btn-primary btn-sm shopping-widget__link">
             <i class="fas fa-basket-shopping" aria-hidden="true"></i>
             <span>Otwórz listę</span>
         </a>
