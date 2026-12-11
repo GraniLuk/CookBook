@@ -12,6 +12,7 @@ link: https://www.instagram.com/reels/DXwDjU8sXJu/
 recipe_image: images/recipe-headers/gofry_bogate_w_zelazo.avif
 date: 2026-06-10 00:00:00+00:00
 tags:
+- UkryteWarzywa
 - przekąska
 - lunchbox
 tagline: Buraczano-ciecierzycowe gofry z mąką orkiszową, dobre na słodko i wytrawnie.

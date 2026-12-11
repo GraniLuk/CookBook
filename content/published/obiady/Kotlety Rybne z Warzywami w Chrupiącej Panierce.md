@@ -13,6 +13,7 @@ tags:
 - kotlety
 - ryby
 - Stefan
+- UkryteWarzywa
 tagline: Soczyste kotlety rybne z warzywami w chrupiącej panierce z płatków kukurydzianych.
 ingredients:
 - filet z halibuta

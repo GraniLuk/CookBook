@@ -8,6 +8,7 @@ readyToTest: false
 recipe_image: images/recipe-headers/placki_z_dyni.avif
 date: 2025-11-03 12:00:00+00:00
 tags:
+- UkryteWarzywa
 - placki
 - gerd-safe
 tagline: Proste placki z dyni, jajek, mąki i banana, idealne na zdrowe śniadanie.

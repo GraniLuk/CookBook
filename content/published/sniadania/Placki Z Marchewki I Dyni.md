@@ -11,6 +11,7 @@ recipe_image: images/defaultImage.avif
 date: 2025-06-20 12:00:00+00:00
 tags:
 - Stefan
+- UkryteWarzywa
 - wegańskie
 - gerd-safe
 tagline: Zdrowe placki z marchewki i dyni - idealne na każdą porę dnia!

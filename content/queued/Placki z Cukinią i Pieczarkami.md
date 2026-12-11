@@ -9,6 +9,7 @@ link: https://www.youtube.com/watch?v=7WBWsXO6G3g
 recipe_image: images/recipe-headers/placki_cukinia_pieczarki.avif
 date: 2025-10-31 12:00:00+00:00
 tags:
+- UkryteWarzywa
 - szybkie
 - przekąska
 tagline: Wytrawne placki z cukini, pieczarek, cebuli i serka wiejskiego, aromatyczne i miękkie.

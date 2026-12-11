@@ -12,6 +12,7 @@ link: https://www.instagram.com/reels/DCMEpXqIJwQ/
 recipe_image: images/recipe-headers/zelazne_gofry_z_fasola.avif
 date: 2026-06-10 00:00:00+00:00
 tags:
+- UkryteWarzywa
 - przekąska
 - słodkie
 tagline: Odżywcze kakaowe gofry z białą fasolą, dobre na śniadanie, kolację albo do zamrożenia na później.

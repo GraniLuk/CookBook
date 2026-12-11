@@ -10,6 +10,7 @@ recipe_image: images/recipe-headers/marchewkowe-kluski.avif
 video_file: videos/marchewkowe-kluski.mp4
 date: 2026-09-15 12:00:00+00:00
 tags:
+- UkryteWarzywa
 - jesień
 - proteinowe
 - lunchbox

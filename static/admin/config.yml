@@ -85,6 +85,7 @@ _shared_fields:
       - { label: "tradycyjne", value: "tradycyjne" }
       - { label: "trello", value: "trello" }
       - { label: "tropikalne", value: "tropikalne" }
+      - { label: "UkryteWarzywa", value: "UkryteWarzywa" }
       - { label: "urodziny", value: "urodziny" }
       - { label: "wegańskie", value: "wegańskie" }
       - { label: "wegetariańskie", value: "wegetariańskie" }
@@ -149,6 +150,7 @@ _shared_fields:
       - { label: "ciastka owsiane", value: "ciastka owsiane" }
       - { label: "ciecierzyca", value: "ciecierzyca" }
       - { label: "coleslaw", value: "coleslaw" }
+      - { label: "crème fraîche", value: "crème fraîche" }
       - { label: "cukier", value: "cukier" }
       - { label: "cukier puder", value: "cukier puder" }
       - { label: "cukinia", value: "cukinia" }
@@ -184,6 +186,7 @@ _shared_fields:
       - { label: "gorzka czekolada", value: "gorzka czekolada" }
       - { label: "granat", value: "granat" }
       - { label: "groszek cukrowy", value: "groszek cukrowy" }
+      - { label: "groszek zielony", value: "groszek zielony" }
       - { label: "gruszka", value: "gruszka" }
       - { label: "grzyby", value: "grzyby" }
       - { label: "grzyby suszone", value: "grzyby suszone" }
@@ -550,6 +553,7 @@ _shared_fields:
       - { label: "fit_przepisy_od_baletnicy", value: "fit_przepisy_od_baletnicy" }
       - { label: "fiteshoppl", value: "fiteshoppl" }
       - { label: "foodbyok", value: "foodbyok" }
+      - { label: "Gordon Ramsay", value: "Gordon Ramsay" }
       - { label: "Granica", value: "Granica" }
       - { label: "Instagram", value: "Instagram" }
       - { label: "Instant Pot po Polsku", value: "Instant Pot po Polsku" }

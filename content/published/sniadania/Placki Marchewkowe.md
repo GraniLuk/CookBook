@@ -11,6 +11,7 @@ recipe_image: images/recipe-headers/placki_marchewkowe.avif
 date: 2025-06-20 12:00:00+00:00
 tags:
 - Stefan
+- UkryteWarzywa
 - gerd-safe
 tagline: Pyszne placki marchewkowe z cynamonem - zdrowe i szybkie śniadanie!
 ingredients:

@@ -13,6 +13,7 @@ recipe_image: images/recipe-headers/mieciutkie-ciasto-marchewkowe.avif
 video_file: videos/mieciutkie-ciasto-marchewkowe.mp4
 date: 2026-11-01T08:44:48+01:00
 tags:
+- UkryteWarzywa
 - słodkie
 - ciasta
 - jesień

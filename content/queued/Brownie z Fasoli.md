@@ -11,6 +11,7 @@ recipe_image: images/recipe-headers/brownie-z-fasoli.avif
 video_file: videos/brownie-z-fasoli.webm
 date: 2026-04-21 20:04:02+02:00
 tags:
+- UkryteWarzywa
 - proteinowe
 - lunchbox
 - ciasta

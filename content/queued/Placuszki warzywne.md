@@ -11,6 +11,7 @@ link: https://trello.com/c/oLTjqqem
 recipe_image: images/recipe-headers/placuszki-warzywne.avif
 date: 2026-06-11 00:00:00+02:00
 tags:
+- UkryteWarzywa
 - placki
 - wegetariańskie
 - trello

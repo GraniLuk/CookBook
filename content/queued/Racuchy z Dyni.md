@@ -9,6 +9,7 @@ link: https://www.youtube.com/watch?v=7WBWsXO6G3g
 recipe_image: images/recipe-headers/racuchy_z_dyni.avif
 date: 2025-10-31 12:00:00+00:00
 tags:
+- UkryteWarzywa
 - szybkie
 - przekąska
 - gerd-safe
