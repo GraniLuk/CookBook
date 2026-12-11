@@ -61,37 +61,54 @@
             {{- $encodedEntry = replace $encodedEntry "%2C" "," -}}
             {{- $editPath := printf "admin/#/collections/%s/entries/%s" $collection $encodedEntry -}}
 
-            {{/* Redesigned Editorial Split Hero Header — zero overlaps on desktop or mobile */}}
-            <header class="recipe-header-grid">
-                <div class="recipe-header-media">
-                    <figure class="recipe-hero">
-                        {{- if eq (len $images) 0 -}}
-                            {{- $image_url := partial "asset-url.html" "/images/defaultImage.avif" -}}
-                            <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ .Title }}">
-                        {{- else if eq (len $images) 1 -}}
-                            {{- $image_url := partial "asset-url.html" (printf "/%s" (index $images 0)) -}}
-                            <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ .Title }}">
-                        {{- else -}}
-                            <div class="recipe-hero-slider" id="recipeHeroSlider">
-                                {{- range $index, $img := $images -}}
-                                {{- $image_url := partial "asset-url.html" (printf "/%s" $img) -}}
-                                <div class="recipe-hero-slide">
-                                    <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ $.Title }} ({{ add $index 1 }})">
-                                </div>
-                                {{- end -}}
-                            </div>
-                            <button type="button" class="recipe-hero-nav prev" id="recipeHeroPrev" aria-label="Poprzednie zdjęcie"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-                            <button type="button" class="recipe-hero-nav next" id="recipeHeroNext" aria-label="Następne zdjęcie"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-                            <div class="recipe-hero-indicators" id="recipeHeroIndicators">
-                                {{- range $index, $img := $images -}}
-                                <div class="indicator-dot {{ if eq $index 0 }}active{{ end }}" data-index="{{ $index }}"></div>
-                                {{- end -}}
-                            </div>
-                        {{- end -}}
-                    </figure>
-                </div>
+            {{/* Pluralized Polish servings label */}}
+            {{- $servingsText := "---" -}}
+            {{- with .Params.Servings -}}
+                {{- $rawServ := printf "%v" . -}}
+                {{- if findRE `^[0-9]+$` $rawServ -}}
+                    {{- $n := int $rawServ -}}
+                    {{- $mod10 := mod $n 10 -}}
+                    {{- $mod100 := mod $n 100 -}}
+                    {{- if eq $n 1 -}}
+                        {{- $servingsText = printf "%d porcja" $n -}}
+                    {{- else if and (ge $mod10 2) (le $mod10 4) (or (lt $mod100 12) (gt $mod100 14)) -}}
+                        {{- $servingsText = printf "%d porcje" $n -}}
+                    {{- else -}}
+                        {{- $servingsText = printf "%d porcji" $n -}}
+                    {{- end -}}
+                {{- else -}}
+                    {{- $servingsText = printf "%s porcji" $rawServ -}}
+                {{- end -}}
+            {{- end -}}
 
-                <div class="recipe-header-info">
+            {{/* Extract ## Składniki section cleanly from .Content (preserves any intro & remaining sections) */}}
+            {{- $rawContent := .Content -}}
+            {{- $ingredientsHtml := "" -}}
+            {{- $ingredientsNote := "" -}}
+            {{- $parts := split $rawContent "<h2" -}}
+            {{- $restParts := slice -}}
+            {{- range $idx, $part := $parts -}}
+                {{- if eq $idx 0 -}}
+                    {{- $restParts = $restParts | append $part -}}
+                {{- else -}}
+                    {{- $section := printf "<h2%s" $part -}}
+                    {{- if and (eq $ingredientsHtml "") (findRE `(?si)^<h2[^>]*>\s*Składniki\b[^<]*</h2>` $section) -}}
+                        {{- $headingMatch := findRESubmatch `(?si)^<h2[^>]*>\s*Składniki\s*\(([^)]+)\)[^<]*</h2>` $section -}}
+                        {{- if and $headingMatch (gt (len (index $headingMatch 0)) 1) -}}
+                            {{- $ingredientsNote = trim (index (index $headingMatch 0) 1) " " -}}
+                        {{- end -}}
+                        {{- $ingredientsHtml = replaceRE `(?si)^<h2[^>]*>\s*Składniki\b[^<]*</h2>\s*` "" $section -}}
+                    {{- else -}}
+                        {{- $restParts = $restParts | append $section -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $restContent := delimit $restParts "" -}}
+            {{- $hasIngredientsSplit := ne (trim $ingredientsHtml " \n\r\t") "" -}}
+
+            {{/* Option A: Editorial Top Header with compact icon utility bar */}}
+            <header class="recipe-editorial-header">
+                <div class="recipe-editorial-toprow">
                     <div class="recipe-header-badges">
                         {{- with .Params.categories -}}
                             {{- if reflect.IsSlice . -}}
@@ -119,66 +136,58 @@
                         </span>
                     </div>
 
-                    <h1 class="recipe-title title">{{ .Title }}</h1>
-
-                    {{ with .Params.Tagline }}
-                    <p class="recipe-tagline">{{ . }}</p>
-                    {{ end }}
-
-                    {{/* Interactive 5-star rating bar on clean light surface */}}
-                    <div class="recipe-rating-bar">
-                        {{ partial "rating.html" . }}
-                    </div>
-
-                    {{/* Clean non-overlapping action toolbar */}}
-                    <div class="recipe-actions">
-                        {{ with .Params.shopping_ingredients }}
-                        <button type="button" class="recipe-action-btn recipe-action-btn--primary" aria-label="Dodaj przepis do listy zakupów"
+                    <div class="recipe-icon-bar" aria-label="Akcje przepisu">
+                        {{ if and (not $hasIngredientsSplit) .Params.shopping_ingredients }}
+                        <button type="button" class="recipe-icon-btn recipe-icon-btn--shop" aria-label="Dodaj przepis do listy zakupów"
                             title="Dodaj do listy zakupów" data-shopping-action="add-recipe"
                             data-shopping-source="recipe" data-shopping-payload="shopping-recipe-data">
                             <i class="fas fa-basket-shopping" aria-hidden="true"></i>
-                            <span>Do listy zakupów</span>
                         </button>
                         {{ end }}
-                        <button type="button" onclick="shareRecipe()" class="recipe-action-btn" aria-label="Udostępnij przepis" title="Udostępnij przepis">
+                        <button type="button" onclick="shareRecipe()" class="recipe-icon-btn" aria-label="Udostępnij przepis" title="Udostępnij przepis">
                             <i class="fas fa-share-from-square" aria-hidden="true"></i>
-                            <span>Udostępnij</span>
                         </button>
                         {{ if $sourceHref }}
                         <a href="{{ $sourceHref }}" target="_blank" rel="noopener"
-                            class="recipe-action-btn{{ if $isYoutube }} recipe-action-btn--youtube{{ end }}"
+                            class="recipe-icon-btn{{ if $isYoutube }} recipe-icon-btn--youtube{{ end }}"
                             aria-label="{{ if $isYoutube }}Otwórz wideo na YouTube{{ else }}Otwórz źródło przepisu{{ end }}"
                             title="{{ if $isYoutube }}Otwórz wideo na YouTube{{ else }}Otwórz źródło przepisu{{ end }}">
                             {{ if $isYoutube }}
-                            <i class="fab fa-youtube" aria-hidden="true"></i>
-                            <span>YouTube</span>
+                            <i class="fa-brands fa-youtube" aria-hidden="true"></i>
                             {{ else }}
                             <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                            <span>Źródło</span>
                             {{ end }}
                         </a>
                         {{ end }}
                         {{ if $videoFileHref }}
-                        <button type="button" class="recipe-action-btn" aria-label="Odtwórz lokalne wideo"
+                        <button type="button" class="recipe-icon-btn" aria-label="Odtwórz lokalne wideo"
                             title="Odtwórz wideo" data-video-modal-trigger="{{ $modalId }}">
                             <i class="fas fa-film" aria-hidden="true"></i>
-                            <span>Wideo</span>
                         </button>
                         {{ end }}
                         {{ if $videoFileHref2 }}
-                        <button type="button" class="recipe-action-btn" aria-label="Odtwórz lokalne wideo 2"
+                        <button type="button" class="recipe-icon-btn" aria-label="Odtwórz lokalne wideo 2"
                             title="Odtwórz wideo 2" data-video-modal-trigger="{{ $modalId2 }}">
-                            <i class="fas fa-film" aria-hidden="true"></i>
-                            <span>Wideo 2</span>
+                            <i class="fas fa-video" aria-hidden="true"></i>
                         </button>
                         {{ end }}
                         <a href="{{ absURL $editPath }}" target="_blank" rel="noopener"
-                            class="recipe-action-btn recipe-action-btn--subtle" aria-label="Edytuj przepis" title="Edytuj przepis">
+                            class="recipe-icon-btn" aria-label="Edytuj przepis" title="Edytuj przepis">
                             <i class="fas fa-pen-to-square" aria-hidden="true"></i>
-                            <span>Edytuj</span>
                         </a>
                     </div>
+                </div>
 
+                <h1 class="recipe-title title">{{ .Title }}</h1>
+
+                {{ with .Params.Tagline }}
+                <p class="recipe-tagline">{{ . }}</p>
+                {{ end }}
+
+                <div class="recipe-editorial-submeta">
+                    <div class="recipe-rating-bar">
+                        {{ partial "rating.html" . }}
+                    </div>
                     {{- with .Params.tags -}}
                     <div class="recipe-header-tags">
                         {{- range . -}}
@@ -188,6 +197,101 @@
                     {{- end -}}
                 </div>
             </header>
+
+            {{/* 2-Column Stage: Photo + Compact Metrics (Left) | Składniki Card (Right) */}}
+            <section class="recipe-stage{{ if not $hasIngredientsSplit }} recipe-stage--no-ingredients{{ end }}">
+                <div class="recipe-stage-left">
+                    <div class="recipe-header-media">
+                        <figure class="recipe-hero{{ if eq (len $images) 0 }} recipe-hero--placeholder{{ end }}">
+                            {{- if eq (len $images) 0 -}}
+                                {{- $image_url := partial "asset-url.html" "/images/defaultImage.avif" -}}
+                                <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ .Title }}">
+                            {{- else if eq (len $images) 1 -}}
+                                {{- $image_url := partial "asset-url.html" (printf "/%s" (index $images 0)) -}}
+                                <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ .Title }}">
+                            {{- else -}}
+                                <div class="recipe-hero-slider" id="recipeHeroSlider">
+                                    {{- range $index, $img := $images -}}
+                                    {{- $image_url := partial "asset-url.html" (printf "/%s" $img) -}}
+                                    <div class="recipe-hero-slide">
+                                        <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ $.Title }} ({{ add $index 1 }})">
+                                    </div>
+                                    {{- end -}}
+                                </div>
+                                <button type="button" class="recipe-hero-nav prev" id="recipeHeroPrev" aria-label="Poprzednie zdjęcie"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                                <button type="button" class="recipe-hero-nav next" id="recipeHeroNext" aria-label="Następne zdjęcie"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                                <div class="recipe-hero-indicators" id="recipeHeroIndicators">
+                                    {{- range $index, $img := $images -}}
+                                    <div class="indicator-dot {{ if eq $index 0 }}active{{ end }}" data-index="{{ $index }}"></div>
+                                    {{- end -}}
+                                </div>
+                            {{- end -}}
+                        </figure>
+                    </div>
+
+                    <div class="recipe-metrics-card" aria-label="Czas i wartości odżywcze">
+                        <div class="recipe-stats-strip">
+                            <div class="recipe-stat-item">
+                                <i class="fas fa-concierge-bell" style="color: #4A7C59;" aria-hidden="true"></i>
+                                <span><strong>{{ $servingsText }}</strong></span>
+                            </div>
+                            <div class="recipe-stat-item">
+                                <i class="fas fa-hourglass-half" style="color: #E08A1E;" aria-hidden="true"></i>
+                                <span>Przyg. <strong>{{ with .Params.Prep_time }}{{ . }} min{{ else }}---{{ end }}</strong></span>
+                            </div>
+                            <div class="recipe-stat-item">
+                                <i class="fas fa-temperature-high" style="color: #D9534F;" aria-hidden="true"></i>
+                                <span>{{ if .Params.Cook }}Gotowanie{{ else }}Chłodzenie{{ end }} <strong>{{- with .Params.Cook_time -}}{{- if eq $.Params.Cook_increment "hours" -}}{{ . }} godz.{{- else -}}{{ . }} min{{- end -}}{{- else -}}---{{- end -}}</strong></span>
+                            </div>
+                        </div>
+                        <div class="recipe-macros-strip">
+                            <div class="recipe-macro-cell">
+                                <span class="recipe-macro-cell__val"><i class="fas fa-fire" style="color: #ff6b35;" aria-hidden="true"></i> {{ .Params.Calories | default "---" }}</span>
+                                <span class="recipe-macro-cell__lbl">kcal</span>
+                            </div>
+                            <div class="recipe-macro-cell">
+                                <span class="recipe-macro-cell__val"><i class="fas fa-dumbbell" style="color: #2ea89f;" aria-hidden="true"></i> {{ with .Params.Protein }}{{ . }}g{{ else }}---{{ end }}</span>
+                                <span class="recipe-macro-cell__lbl">Białko</span>
+                            </div>
+                            <div class="recipe-macro-cell">
+                                <span class="recipe-macro-cell__val"><i class="fas fa-droplet" style="color: #687935;" aria-hidden="true"></i> {{ with .Params.Fat }}{{ . }}g{{ else }}---{{ end }}</span>
+                                <span class="recipe-macro-cell__lbl">Tłuszcze</span>
+                            </div>
+                            <div class="recipe-macro-cell">
+                                <span class="recipe-macro-cell__val"><i class="fas fa-wheat-awn" style="color: #d4a017;" aria-hidden="true"></i> {{ with .Params.Carbohydrate }}{{ . }}g{{ else }}---{{ end }}</span>
+                                <span class="recipe-macro-cell__lbl">Węgle</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{ if $hasIngredientsSplit }}
+                <aside class="recipe-ingredients-card" id="recipeIngredientsCard" aria-labelledby="składniki">
+                    <div class="recipe-ingredients-head">
+                        <div class="recipe-ingredients-title-wrap">
+                            <h2 id="składniki">Składniki</h2>
+                            {{- if ne $servingsText "---" -}}
+                            <span class="recipe-ingredients-servings">{{ $servingsText }}</span>
+                            {{- end -}}
+                        </div>
+                        {{ with .Params.shopping_ingredients }}
+                        <button type="button" class="recipe-shop-chip" aria-label="Dodaj składniki do listy zakupów"
+                            title="Dodaj składniki do listy zakupów" data-shopping-action="add-recipe"
+                            data-shopping-source="recipe" data-shopping-payload="shopping-recipe-data">
+                            <i class="fas fa-basket-shopping" aria-hidden="true"></i>
+                            <span>+ Zakupy</span>
+                        </button>
+                        {{ end }}
+                    </div>
+                    {{- if and $ingredientsNote (ne (lower $ingredientsNote) (lower $servingsText)) -}}
+                    <p class="recipe-ingredients-note">{{ $ingredientsNote }}</p>
+                    {{- end -}}
+                    <div class="recipe-ingredients-body">
+                        {{ $ingredientsHtml | safeHTML }}
+                    </div>
+                </aside>
+                {{ end }}
+            </section>
 
             {{ if $videoFileHref }}
             <dialog id="{{ $modalId }}" class="modal recipe-video-modal" aria-label="Odtwarzacz wideo">
@@ -229,18 +333,8 @@
             </dialog>
             {{ end }}
 
-            <div class="recipe-meta-band">
-                <div class="text-center recipe-meta recipe-meta--stats">
-                    {{ partial "statstable.html" . }}
-                </div>
-                <hr class="recipe-sep">
-                <div class="text-center recipe-meta recipe-meta--macros">
-                    {{ partial "macrostable.html" . }}
-                </div>
-            </div>
-
-            <div class="content">
-                {{ .Content }}
+            <div class="content recipe-body-content">
+                {{ $restContent | safeHTML }}
             </div>
 
             {{/* FODMAP panel placed after content */}}
@@ -296,6 +390,7 @@ window.__recipeContext = {
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+        // Hero image slider
         const slider = document.getElementById("recipeHeroSlider");
         const indicators = document.querySelectorAll("#recipeHeroIndicators .indicator-dot");
         const btnPrev = document.getElementById("recipeHeroPrev");
@@ -308,11 +403,7 @@ window.__recipeContext = {
                 const activeIndex = Math.round(scrollLeft / slideWidth);
 
                 indicators.forEach((dot, index) => {
-                    if (index === activeIndex) {
-                        dot.classList.add("active");
-                    } else {
-                        dot.classList.remove("active");
-                    }
+                    dot.classList.toggle("active", index === activeIndex);
                 });
             });
 
@@ -335,6 +426,39 @@ window.__recipeContext = {
                     slider.scrollBy({ left: slider.clientWidth, behavior: "smooth" });
                 });
             }
+        }
+
+        // Interactive checkable ingredients (click or Space/Enter to cross off while cooking)
+        const ingCard = document.getElementById("recipeIngredientsCard");
+        if (ingCard) {
+            ingCard.querySelectorAll(".recipe-ingredients-body li").forEach(li => {
+                if (li.querySelector(":scope > ul")) {
+                    li.classList.add("is-ingredient-group");
+                    return;
+                }
+                li.classList.add("is-ingredient-item");
+                li.setAttribute("role", "checkbox");
+                li.setAttribute("tabindex", "0");
+                li.setAttribute("aria-checked", "false");
+
+                const toggle = () => {
+                    const checked = li.classList.toggle("is-checked");
+                    li.setAttribute("aria-checked", checked ? "true" : "false");
+                };
+
+                li.addEventListener("click", (e) => {
+                    if (e.target.closest("a")) return;
+                    toggle();
+                });
+
+                li.addEventListener("keydown", (e) => {
+                    if (e.key === " " || e.key === "Enter") {
+                        if (e.target.closest("a")) return;
+                        e.preventDefault();
+                        toggle();
+                    }
+                });
+            });
         }
     });
 </script>

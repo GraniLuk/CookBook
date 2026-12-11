@@ -5,6 +5,9 @@
     .footer,
     #shareButton,
     #mediaButtons,
+    .recipe-icon-bar,
+    .recipe-shop-chip,
+    .recipe-chat-fab,
     hr {
         display: none !important;
     }
@@ -143,6 +146,9 @@ body.printing .navbar,
 body.printing .footer,
 body.printing #shareButton,
 body.printing #mediaButtons,
+body.printing .recipe-icon-bar,
+body.printing .recipe-shop-chip,
+body.printing .recipe-chat-fab,
 body.printing hr {
     display: none !important;
 }
