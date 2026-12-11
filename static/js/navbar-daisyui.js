@@ -90,13 +90,12 @@
 
         if (!navbar) return;
 
-        // Add/remove shadow based on scroll position
+        // Keep navbar solid opaque via CSS and only adjust elevation shadow on scroll
+        navbar.style.removeProperty('background-color');
         if (currentScrollY > 10) {
-            navbar.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
-            navbar.style.backgroundColor = 'rgba(0, 209, 178, 0.95)'; // Semi-transparent teal
+            navbar.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.16)';
         } else {
-            navbar.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-            navbar.style.backgroundColor = '#00d1b2'; // Solid teal
+            navbar.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.08)';
         }
 
         lastScrollY = currentScrollY;

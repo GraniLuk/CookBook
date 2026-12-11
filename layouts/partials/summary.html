@@ -20,7 +20,6 @@
                 </div>
                 {{ end }}
             </figure>
-        </figure>
         <div class="card-body flex-grow flex flex-col p-4">
             <div class="flex items-center justify-between gap-2 h-[4.5em]">
                 <p class="text-lg font-heading text-center flex-1 m-0 line-clamp-2">{{ $.Title }}</p>
@@ -35,7 +34,10 @@
                                                                         {{ if eq $status "yes" }}{{ $mod = " fodmap--yes" }}{{ end }}
                                                                         {{ if eq $status "depends" }}{{ $mod = " fodmap--depends" }}{{ end }}
                                                                         {{ if eq $status "no" }}{{ $mod = " fodmap--no" }}{{ end }}
-                                                                        <span class="fodmap-badge{{ $mod }}" title="Low FODMAP">
+                                                                        {{ $statusLabel := "" }}
+                                                                        {{ if $status }}{{ $statusLabel = i18n (print "fodmap.status." $status) | default (title $status) }}{{ end }}
+                                                                        {{ $fodmapTitle := cond (ne $statusLabel "") (printf "Low FODMAP: %s" $statusLabel) "Low FODMAP" }}
+                                                                        <span class="fodmap-badge{{ $mod }}" title="{{ $fodmapTitle }}" aria-label="{{ $fodmapTitle }}">
                                                                                 <i class="fas fa-leaf" aria-hidden="true"></i>
                                                                         </span>
                                                                 {{ end }}

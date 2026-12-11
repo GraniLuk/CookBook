@@ -1,18 +1,20 @@
 {{ define "main" }}
 <div class="page-section">
-    <span class="text-3xl text-center">{{ .Title }}</span>
-    <i class="fas fa-tags fa-2x pl-3 pb-3"></i>
-    <div class="recipe-grid">
-        {{ $.Scratch.Set "category" .Title }}
-        {{ $pages := .Data.Pages }}
-        {{ $readyToTestFalse := where $pages ".Params.readyToTest" "ne" true }}
-        {{ $readyToTestTrue := where $pages ".Params.readyToTest" true }}
-        {{ $sortedPages := $readyToTestFalse | append $readyToTestTrue }}
-        {{ range $sortedPages }}
-        <div>
-            {{ partial "summary.html" . }} {{/* pass in the element to the partial */}}
+    <div class="page-container">
+        <h1 class="title"><i class="fas fa-tag text-primary text-2xl mr-2" aria-hidden="true"></i>{{ .Title }}</h1>
+        <p class="subtitle">{{ len .Data.Pages }} {{ partial "pluralize-recipes.html" (len .Data.Pages) }} z tagiem "{{ .Title }}"</p>
+        <div class="recipe-grid">
+            {{ $.Scratch.Set "category" .Title }}
+            {{ $pages := .Data.Pages }}
+            {{ $readyToTestFalse := where $pages ".Params.readyToTest" "ne" true }}
+            {{ $readyToTestTrue := where $pages ".Params.readyToTest" true }}
+            {{ $sortedPages := $readyToTestFalse | append $readyToTestTrue }}
+            {{ range $sortedPages }}
+            <div>
+                {{ partial "summary.html" . }} {{/* pass in the element to the partial */}}
+            </div>
+            {{ end }}
         </div>
-        {{ end }}
     </div>
 </div>
 {{ end }}

@@ -8,7 +8,7 @@
            aria-label="Strona główna"
            aria-current="page">
         </a>
-        <a href='{{ partial "asset-url.html" "/categories/sniadania/" | replaceRE "\\?v=.*" "" }}'
+        <a href='{{ partial "asset-url.html" "/categories/śniadania/" | replaceRE "\\?v=.*" "" }}'
            class="dot"
            title="Śniadania"
            aria-label="Śniadania">
@@ -56,7 +56,9 @@
         <div class="filter-expanded box" id="filterExpanded" style="display: none;">
             <div class="flex justify-between items-center mb-3">
                 <h2 class="text-base font-serif mb-0">Filtruj przepisy</h2>
-                <button class="delete" id="closeFilter" aria-label="close"></button>
+                <button type="button" id="closeFilter" aria-label="Zamknij filtry" title="Zamknij filtry">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
             </div>
 
             <!-- Recipe Type Filter Checkboxes -->
@@ -136,7 +138,7 @@
     </div>
 
     <div class="recipe-grid" id="recipe-grid">
-        {{ range .Site.RegularPages }}
+        {{ range where .Site.RegularPages "Section" "in" (slice "published" "queued") }}
         {{ if and (isset .Params "draft") (eq .Params.draft false) }}
         <div class="recipe-grid-item"
             data-ingredients='{{ .Params.ingredients | jsonify }}' data-categories='{{ .Params.categories | jsonify }}'

@@ -3,8 +3,7 @@
     <div class="page-container">
         <h1 class="title">Ulubione</h1>
         {{ $pages := where site.RegularPages "Params.favourite" "eq" true }}
-        <p class="subtitle">{{ len $pages }} {{ if eq (len $pages) 1 }}przepis{{ else }}przepisów{{ end }} w ulubionych
-        </p>
+        <p class="subtitle">{{ len $pages }} {{ partial "pluralize-recipes.html" (len $pages) }} w ulubionych</p>
         <div class="recipe-grid">
             {{ range $pages.ByPublishDate.Reverse }}
             <div>

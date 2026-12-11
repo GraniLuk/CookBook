@@ -3,7 +3,7 @@
     <div class="page-container">
         {{/* Category navigation dots for mobile swipe */}}
         {{ $categories := slice 
-            (dict "name" "Śniadania" "slug" "sniadania")
+            (dict "name" "Śniadania" "slug" "śniadania")
             (dict "name" "Obiady" "slug" "obiady")
             (dict "name" "Sałatki" "slug" "salatki")
             (dict "name" "Desery" "slug" "desery")
@@ -22,23 +22,21 @@
         </nav>
 
         <h1 class="title">{{ .Title }}</h1>
-        <p class="subtitle">{{ len .Pages }} {{ if eq (len .Pages) 1 }}przepis{{ else }}przepisów{{ end }} w kategorii
+        <p class="subtitle">{{ len .Pages }} {{ partial "pluralize-recipes.html" (len .Pages) }} w kategorii
             "{{ .Title }}"</p>
 
         {{ if eq .Title "Śniadania" }}
-        <div class="alert alert-info mb-5">
-            <div>
-                <h3 class="font-bold mb-2">Podkategorie śniadań:</h3>
-                <div class="flex gap-2 flex-wrap">
-                    <a class="btn btn-primary btn-outline btn-sm" href="/subcategories/słodkie/">
-                        <i class="fas fa-cookie-bite"></i>
-                        <span>Słodkie</span>
-                    </a>
-                    <a class="btn btn-primary btn-outline btn-sm" href="/subcategories/słone/">
-                        <i class="fas fa-egg"></i>
-                        <span>Słone</span>
-                    </a>
-                </div>
+        <div class="rounded-2xl bg-[#E8F5E9] border border-primary/20 px-5 py-4 mb-6 text-base-content">
+            <h3 class="font-semibold text-sm uppercase tracking-wide text-primary mb-2.5">Podkategorie śniadań:</h3>
+            <div class="flex gap-2.5 flex-wrap">
+                <a class="btn btn-sm bg-white text-primary border border-primary/30 hover:bg-primary hover:text-white hover:border-primary shadow-xs" href='{{ "subcategories/słodkie/" | relURL }}'>
+                    <i class="fas fa-cookie-bite" aria-hidden="true"></i>
+                    <span>Słodkie</span>
+                </a>
+                <a class="btn btn-sm bg-white text-primary border border-primary/30 hover:bg-primary hover:text-white hover:border-primary shadow-xs" href='{{ "subcategories/słone/" | relURL }}'>
+                    <i class="fas fa-egg" aria-hidden="true"></i>
+                    <span>Słone</span>
+                </a>
             </div>
         </div>
         {{ end }}

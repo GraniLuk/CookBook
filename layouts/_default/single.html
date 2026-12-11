@@ -29,21 +29,21 @@
 
                     {{- if eq (len $images) 0 -}}
                         {{- $image_url := partial "asset-url.html" "/images/defaultImage.avif" -}}
-                        <img src="{{ $image_url }}" alt="Recipe image">
+                        <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ .Title }}">
                     {{- else if eq (len $images) 1 -}}
                         {{- $image_url := partial "asset-url.html" (printf "/%s" (index $images 0)) -}}
-                        <img src="{{ $image_url }}" alt="Recipe image">
+                        <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ .Title }}">
                     {{- else -}}
                         <div class="recipe-hero-slider" id="recipeHeroSlider">
                             {{- range $index, $img := $images -}}
                             {{- $image_url := partial "asset-url.html" (printf "/%s" $img) -}}
                             <div class="recipe-hero-slide">
-                                <img src="{{ $image_url }}" alt="Recipe image {{ add $index 1 }}">
+                                <img src="{{ $image_url }}" alt="Zdjęcie przepisu {{ $.Title }} ({{ add $index 1 }})">
                             </div>
                             {{- end -}}
                         </div>
-                        <button class="recipe-hero-nav prev" id="recipeHeroPrev" aria-label="Previous image"><i class="fas fa-chevron-left"></i></button>
-                        <button class="recipe-hero-nav next" id="recipeHeroNext" aria-label="Next image"><i class="fas fa-chevron-right"></i></button>
+                        <button class="recipe-hero-nav prev" id="recipeHeroPrev" aria-label="Poprzednie zdjęcie"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                        <button class="recipe-hero-nav next" id="recipeHeroNext" aria-label="Następne zdjęcie"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
                         <div class="recipe-hero-indicators" id="recipeHeroIndicators">
                             {{- range $index, $img := $images -}}
                             <div class="indicator-dot {{ if eq $index 0 }}active{{ end }}" data-index="{{ $index }}"></div>
@@ -132,10 +132,10 @@
                         {{- $encodedEntry = replace $encodedEntry "%2C" "," -}}
                         {{- $editPath := printf "admin/#/collections/%s/entries/%s" $collection $encodedEntry -}}
                         <a href="{{ absURL $editPath }}"
-                            target="_blank" rel="noopener" aria-label="Edit recipe" class="unstyled-btn">
+                            target="_blank" rel="noopener" aria-label="Edytuj przepis" title="Edytuj przepis" class="unstyled-btn">
                             <i class="fas fa-pen-to-square" aria-hidden="true"></i>
                         </a>
-                        <button onclick="shareRecipe()" aria-label="Share recipe" class="unstyled-btn">
+                        <button onclick="shareRecipe()" aria-label="Udostępnij przepis" title="Udostępnij przepis" class="unstyled-btn">
                             <i class="fas fa-share-from-square" aria-hidden="true"></i>
                         </button>
                         {{ with .Params.shopping_ingredients }}
@@ -168,7 +168,7 @@
                     </video>
                 </div>
                 <form method="dialog" class="modal-backdrop">
-                    <button aria-label="Zamknij">close</button>
+                    <button aria-label="Zamknij">Zamknij</button>
                 </form>
             </dialog>
             {{ end }}
@@ -188,7 +188,7 @@
                     </video>
                 </div>
                 <form method="dialog" class="modal-backdrop">
-                    <button aria-label="Zamknij">close</button>
+                    <button aria-label="Zamknij">Zamknij</button>
                 </form>
             </dialog>
             {{ end }}

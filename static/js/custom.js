@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function () {
       u('#searchButton').addClass("is-loading");
       executeSearch(searchTerm);
     } else {
-      showAlert("Search cannot be empty!")
+      showAlert("Wpisz szukaną frazę!")
     }
   })
 
@@ -158,14 +158,14 @@ function executeSearch(searchQuery) {
         u('#searchResults').removeClass("hidden") //show Result area
         populateResults(result);
       } else {
-        showAlert("No results found!")
+        showAlert("Nie znaleziono żadnych przepisów.")
         u('#searchButton').removeClass("is-loading");
         if (u('#searchTerm').first()) { u('#searchTerm').first().value = ""; }
       }
     })
     .catch(err => {
       console.error('Search error:', err);
-      showAlert('Problem loading search index.');
+      showAlert('Wystąpił problem podczas ładowania wyszukiwarki.');
       u('#searchButton').removeClass("is-loading");
     });
 }

@@ -1,6 +1,6 @@
-{{/* Rating badge for recipe cards - compact "★ 4.5" display */}}
+{{/* Rating badge for recipe cards - compact "★ 4.5" display, hidden until rated */}}
 {{- $slug := .File.ContentBaseName -}}
-<div class="rating-badge" data-recipe-slug="{{ $slug }}">
-    <i class="far fa-star rating-badge__star"></i>
+<div class="rating-badge rating-badge--empty" data-recipe-slug="{{ $slug }}" hidden>
+    <i class="far fa-star rating-badge__star" aria-hidden="true"></i>
     <span class="rating-badge__value">–</span>
 </div>

@@ -11,8 +11,8 @@
     {{/* Tailwind CSS + DaisyUI - primary styling framework */}}
     {{ with resources.Get "css/main.css" }}
       {{ $opts := dict "minify" true }}
-      {{ with . | css.TailwindCSS $opts }}
-        <link rel="stylesheet" href="{{ .RelPermalink }}">
+      {{ with . | css.TailwindCSS $opts | fingerprint }}
+        <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
       {{ end }}
     {{ end }}
     {{/* Legacy styles for components not yet migrated to Tailwind */}}
@@ -33,7 +33,11 @@
             z-index: 10;
         }
     </style>
-    {{ $title := print .Site.Title " | " .Title }}
+    {{ $pageTitle := .Title }}
+    {{ if eq .Kind "taxonomy" }}
+        {{ $pageTitle = i18n (lower .Title) | default .Title }}
+    {{ end }}
+    {{ $title := print .Site.Title " | " $pageTitle }}
     {{ if .IsHome }}{{ $title = .Site.Title }}{{ end }}
     <title>{{ $title }}</title>
     {{ if .Site.Params.googleAnalytics }}

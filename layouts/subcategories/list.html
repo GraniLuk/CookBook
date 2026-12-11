@@ -3,7 +3,7 @@
     <div class="page-container">
 
         <h1 class="title">{{ .Title }}</h1>
-        <p class="subtitle">{{ len .Pages }} {{ if eq (len .Pages) 1 }}przepis{{ else }}przepisów{{ end }} w
+        <p class="subtitle">{{ len .Pages }} {{ partial "pluralize-recipes.html" (len .Pages) }} w
             podkategorii "{{ .Title }}" ze śniadań</p>
         <div class="recipe-grid">
             {{ partial "sorted-recipes.html" (dict "pages" .Pages "template" "summary.html" "columnClass" "") }}

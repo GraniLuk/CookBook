@@ -21,11 +21,7 @@
                         </p>
                         <div class="text-sm text-base-content/70">
                             {{ $count := .Data.Pages | len }}
-                            {{ if gt $count 1 }}
-                                {{ $count }} przepisów
-                            {{ else }}
-                                1 przepis
-                            {{ end }}
+                            {{ $count }} {{ partial "pluralize-recipes.html" $count }}
                         </div>
                     </header>
                     <div class="card-body p-4">

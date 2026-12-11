@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'cookbook-cache-v2';
+const CACHE_NAME = 'cookbook-cache-v3';
 const IMAGE_CACHE_NAME = 'cookbook-image-cache-v1';
 
 // Files to cache on installation (Tailwind CSS is generated dynamically by Hugo)
@@ -10,6 +10,7 @@ const urlsToCache = [
 
 // Install a service worker
 self.addEventListener('install', event => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => {
@@ -75,6 +76,6 @@ self.addEventListener('activate', event => {
           }
         })
       );
-    })
+    }).then(() => self.clients.claim())
   );
 });

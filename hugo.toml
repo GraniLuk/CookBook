@@ -79,7 +79,7 @@ fileName = "/images/icon.png" #your favicon here if you wish to change it.
     [[menu.main]]
     name = "Śniadania"
     parent = "categories"
-    url = "/categories/sniadania/"
+    url = "/categories/śniadania/"
     weight = 1
     identifier = "sniadania"
   [[menu.main]]

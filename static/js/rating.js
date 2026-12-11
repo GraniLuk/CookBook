@@ -349,10 +349,14 @@
                 valueEl.textContent = ratingData.averageRating.toFixed(1);
                 starEl.classList.remove('far');
                 starEl.classList.add('fas');
+                badge.classList.remove('rating-badge--empty');
+                badge.hidden = false;
             } else {
                 valueEl.textContent = '–';
                 starEl.classList.remove('fas');
                 starEl.classList.add('far');
+                badge.classList.add('rating-badge--empty');
+                badge.hidden = true;
             }
         });
 
@@ -362,7 +366,15 @@
             const container = countEl.closest('.rating-container');
             if (container && container.dataset.recipeSlug === slug) {
                 if (ratingData.voteCount > 0) {
-                    countEl.textContent = `(${ratingData.averageRating.toFixed(1)} • ${ratingData.voteCount} ${ratingData.voteCount === 1 ? 'głos' : 'głosów'})`;
+                    const votes = ratingData.voteCount;
+                    const mod10 = votes % 10;
+                    const mod100 = votes % 100;
+                    const voteWord = votes === 1
+                        ? 'głos'
+                        : (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
+                            ? 'głosy'
+                            : 'głosów';
+                    countEl.textContent = `(${ratingData.averageRating.toFixed(1)} • ${votes} ${voteWord})`;
                 } else {
                     countEl.textContent = '(brak ocen)';
                 }

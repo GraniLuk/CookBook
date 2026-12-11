@@ -50,7 +50,7 @@
 
         {{ else }}
         <h1 class="title">{{ .Title }}</h1>
-        <p class="subtitle">{{ len .Pages }} {{ if eq (len .Pages) 1 }}przepis{{ else }}przepisów{{ end }} w kategorii
+        <p class="subtitle">{{ len .Pages }} {{ partial "pluralize-recipes.html" (len .Pages) }} w kategorii
             "{{ .Title }}"</p>
 
         <div class="taxonomy-grid">

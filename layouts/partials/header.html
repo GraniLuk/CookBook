@@ -1,8 +1,8 @@
-<nav class="navbar bg-[#00d1b2] text-white sticky top-0 z-50 shadow-md min-h-14" role="navigation" aria-label="main navigation">
+<nav class="navbar bg-primary text-primary-content sticky top-0 z-50 shadow-md min-h-14" role="navigation" aria-label="Główna nawigacja">
     <div class="navbar-start">
         <!-- Mobile menu button -->
         <div class="dropdown xl:hidden">
-            <label tabindex="0" id="navBarButton" class="btn btn-ghost btn-circle">
+            <label tabindex="0" id="navBarButton" class="btn btn-ghost btn-circle" aria-label="Otwórz menu" title="Menu">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -123,24 +123,24 @@
     
     <!-- Right side: FODMAP toggle + Search -->
     <div class="navbar-end gap-2">
-        <button id="fodmap-toggle-icon" class="btn btn-ghost btn-circle btn-sm" title="Toggle Low FODMAP Info">
-            <i class="fas fa-leaf"></i>
+        <button id="fodmap-toggle-icon" type="button" class="btn btn-ghost btn-circle btn-sm" title="Pokaż/ukryj informacje Low FODMAP" aria-label="Pokaż lub ukryj informacje Low FODMAP">
+            <i class="fas fa-leaf" aria-hidden="true"></i>
         </button>
         <div class="hidden sm:flex join">
-            <input class="input input-bordered input-sm join-item w-32 lg:w-44 text-base-content" id="searchTerm" type="text" placeholder="Szukaj przepisów...">
-            <button id="searchButton" class="btn btn-secondary btn-sm join-item">Szukaj</button>
+            <input class="input input-bordered input-sm join-item w-32 lg:w-44 text-base-content" id="searchTerm" type="text" placeholder="Szukaj przepisów..." aria-label="Szukaj przepisów">
+            <button id="searchButton" type="button" class="btn btn-secondary btn-sm join-item">Szukaj</button>
         </div>
         <!-- Mobile search button -->
-        <button id="mobileSearchBtn" class="btn btn-ghost btn-circle btn-sm sm:hidden">
-            <i class="fas fa-search"></i>
+        <button id="mobileSearchBtn" type="button" class="btn btn-ghost btn-circle btn-sm sm:hidden" aria-label="Szukaj przepisów" title="Szukaj przepisów">
+            <i class="fas fa-search" aria-hidden="true"></i>
         </button>
     </div>
 </nav>
 
 <!-- Mobile search bar (shown when search button clicked) -->
-<div id="mobileSearchBar" class="bg-[#00d1b2] p-2 hidden sm:hidden sticky top-14 z-40">
+<div id="mobileSearchBar" class="bg-primary p-2 hidden sm:hidden sticky top-14 z-40">
     <div class="join w-full">
-        <input class="input input-bordered input-sm join-item flex-1 text-base-content" id="mobileSearchTerm" type="text" placeholder="Szukaj przepisów...">
-        <button id="mobileSearchButton" class="btn btn-secondary btn-sm join-item">Szukaj</button>
+        <input class="input input-bordered input-sm join-item flex-1 text-base-content" id="mobileSearchTerm" type="text" placeholder="Szukaj przepisów..." aria-label="Szukaj przepisów">
+        <button id="mobileSearchButton" type="button" class="btn btn-secondary btn-sm join-item">Szukaj</button>
     </div>
 </div>

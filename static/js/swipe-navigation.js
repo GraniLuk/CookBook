@@ -8,7 +8,7 @@
     // Ordered list of pages (home page first, then categories matching hugo.toml menu weights)
     const PAGES = [
         { name: 'Strona główna', slug: 'home', isHome: true },
-        { name: 'Śniadania', slug: 'sniadania' },
+        { name: 'Śniadania', slug: 'śniadania' },
         { name: 'Obiady', slug: 'obiady' },
         { name: 'Sałatki', slug: 'salatki' },
         { name: 'Desery', slug: 'desery' },
@@ -42,7 +42,7 @@
      * @returns {number} Index in PAGES array, or -1 if not on a navigable page
      */
     function getCurrentPageIndex() {
-        const path = window.location.pathname.toLowerCase();
+        const path = decodeURIComponent(window.location.pathname).toLowerCase();
         const basePath = getBasePath().toLowerCase();
 
         // Check if we're on home page

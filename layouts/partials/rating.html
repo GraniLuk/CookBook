@@ -3,8 +3,10 @@
 <div class="rating-container" data-recipe-slug="{{ $slug }}">
     <div class="rating-stars" id="ratingStars" aria-label="Oceń przepis">
         {{- range seq 5 -}}
-        <button type="button" class="rating-star" data-rating="{{ . }}" aria-label="Oceń na {{ . }} gwiazdek">
-            <i class="far fa-star"></i>
+        {{- $starLabel := "gwiazdek" -}}
+        {{- if eq . 1 -}}{{- $starLabel = "gwiazdkę" -}}{{- else if le . 4 -}}{{- $starLabel = "gwiazdki" -}}{{- end -}}
+        <button type="button" class="rating-star" data-rating="{{ . }}" aria-label="Oceń na {{ . }} {{ $starLabel }}">
+            <i class="far fa-star" aria-hidden="true"></i>
         </button>
         {{- end -}}
     </div>
@@ -37,6 +39,6 @@
         </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-        <button>close</button>
+        <button aria-label="Zamknij">Zamknij</button>
     </form>
 </dialog>

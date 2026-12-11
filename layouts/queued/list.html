@@ -3,7 +3,7 @@
     <div class="page-container">
         <h1 class="title">Kolejka</h1>
         {{ $allPages := where site.RegularPages "Params.queued" "eq" true }}
-        <p class="subtitle">{{ len $allPages }} {{ if eq (len $allPages) 1 }}przepis{{ else }}przepisów{{ end }} w kolejce</p>
+        <p class="subtitle">{{ len $allPages }} {{ partial "pluralize-recipes.html" (len $allPages) }} w kolejce</p>
         
         {{/* Define category order - meal progression through the day */}}
         {{ $categoryOrder := slice "śniadania" "obiady" "kolacje" "sałatki" "desery" "napoje" "sosy" "przekąski" }}

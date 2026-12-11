@@ -1,5 +1,8 @@
 {{- $path := . -}}
 {{- $version := site.Lastmod.Unix | default now.Unix -}}
+{{- if and (or (strings.HasSuffix $path ".js") (strings.HasSuffix $path ".css")) (fileExists (printf "static%s" $path)) -}}
+  {{- $version = substr (readFile (printf "static%s" $path) | md5) 0 8 -}}
+{{- end -}}
 {{- if eq hugo.Environment "development" -}}
 /CookBook{{ $path }}?v={{ $version }}
 {{- else -}}

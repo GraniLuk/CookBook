@@ -3,6 +3,10 @@
   translation: "Strona Główna"
 - id: categories
   translation: "Kategorie"
+- id: subcategories
+  translation: "Podkategorie"
+- id: diets
+  translation: "Diety"
 - id: tags
   translation: "Tagi"
 - id: breakfast

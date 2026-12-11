@@ -1,0 +1,4 @@
+{{- $n := . -}}
+{{- $mod10 := mod $n 10 -}}
+{{- $mod100 := mod $n 100 -}}
+{{- if eq $n 1 -}}przepis{{- else if and (ge $mod10 2) (le $mod10 4) (or (lt $mod100 12) (gt $mod100 14)) -}}przepisy{{- else -}}przepisów{{- end -}}

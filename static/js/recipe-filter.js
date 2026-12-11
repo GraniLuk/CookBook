@@ -354,7 +354,13 @@
             quickStatus.innerHTML = '';
         } else {
             const count = selectedIngredients.size;
-            const text = count === 1 ? 'składnik' : 'składniki';
+            const mod10 = count % 10;
+            const mod100 = count % 100;
+            const text = count === 1
+                ? 'składnik'
+                : (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
+                    ? 'składniki'
+                    : 'składników';
             quickStatus.innerHTML = `<span class="tag is-primary is-light">${count} ${text}</span>`;
         }
     }
