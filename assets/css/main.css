@@ -4655,7 +4655,19 @@ nav.navbar[role="navigation"] > .navbar-end {
     width: auto !important;
     min-width: 0 !important;
     display: flex !important;
+    align-items: center !important;
     justify-content: center !important;
+  }
+
+  /* DaisyUI 5 sets flex-direction: column on .menu li; justify-content centers items vertically */
+  nav.navbar[role="navigation"] > .navbar-center .menu-horizontal > li {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  nav.navbar[role="navigation"] .menu li {
+    padding-bottom: 0 !important;
   }
 
   nav.navbar[role="navigation"] .navbar-logo {
