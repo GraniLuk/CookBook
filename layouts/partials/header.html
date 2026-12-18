@@ -123,8 +123,15 @@
         </ul>
     </div>
 
-    <!-- Right side: Shopping List + FODMAP toggle + Search -->
+    <!-- Right side: Roulette + Shopping List + FODMAP toggle + Search -->
+    {{- $rouletteContextCat := "wszystkie" -}}
+    {{- if and (eq .Kind "term") (eq .Data.Plural "categories") -}}
+        {{- $rouletteContextCat = lower .Title -}}
+    {{- end -}}
     <div class="navbar-end gap-1.5">
+        <button id="roulette-navbar-btn" type="button" class="btn btn-ghost btn-circle btn-sm navbar-icon-btn navbar-roulette-btn" data-roulette-trigger data-roulette-category="{{ $rouletteContextCat }}" title="Wylosuj przepis do testów" aria-label="Wylosuj przepis do testów">
+            <i class="fas fa-dice" aria-hidden="true"></i>
+        </button>
         {{- partial "shopping-widget.html" . -}}
         <button id="fodmap-toggle-icon" type="button" class="btn btn-ghost btn-circle btn-sm navbar-icon-btn" title="Pokaż/ukryj informacje Low FODMAP" aria-label="Pokaż lub ukryj informacje Low FODMAP">
             <i class="fas fa-leaf" aria-hidden="true"></i>

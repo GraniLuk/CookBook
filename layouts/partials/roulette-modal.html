@@ -1,0 +1,56 @@
+{{/* Global Test Recipe Roulette Modal — triggered from navbar dice button or /queued/ banner */}}
+<div class="roulette-backdrop" id="rouletteBackdrop" role="dialog" aria-modal="true" aria-labelledby="rouletteModalTitle" hidden>
+    <div class="roulette-modal" id="rouletteModal">
+        <div class="roulette-modal__header">
+            <div class="roulette-modal__title-row">
+                <h2 class="roulette-modal__title" id="rouletteModalTitle">
+                    <span class="roulette-modal__dice-badge" id="rouletteDiceBadge" aria-hidden="true">
+                        <i class="fas fa-dice"></i>
+                    </span>
+                    <span>Ruletka testowych przepisów</span>
+                </h2>
+                <button type="button" class="roulette-modal__close" id="rouletteCloseBtn" aria-label="Zamknij ruletkę" title="Zamknij (Esc)">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="roulette-modal__cats" id="rouletteCategoryChips" role="tablist" aria-label="Filtr kategorii"></div>
+        </div>
+
+        <div class="roulette-modal__body">
+            <div class="roulette-notice" id="rouletteNotice" role="status" aria-live="polite" hidden></div>
+            <div class="roulette-card" id="rouletteCard" aria-live="polite">
+                <div class="roulette-loading">
+                    <i class="fas fa-dice fa-spin" aria-hidden="true"></i>
+                    <span>Ładowanie kolejki przepisów...</span>
+                </div>
+            </div>
+
+            <div class="roulette-modal__meta">
+                <label class="roulette-mode-toggle" title="Faworyzuje starsze przepisy w kolejce">
+                    <input type="checkbox" id="rouletteDustOffToggle" checked>
+                    <span>🧹 Odkurz najstarsze</span>
+                </label>
+                <span class="roulette-pool-status" id="roulettePoolStatus"></span>
+            </div>
+        </div>
+
+        <div class="roulette-modal__footer">
+            <button type="button" class="roulette-btn-undo" id="rouletteUndoBtn" disabled aria-label="Poprzednio wylosowany przepis" title="Wróć do poprzedniego (←)">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                <span class="roulette-btn-undo__label">Wstecz</span>
+            </button>
+            <button type="button" class="btn btn-ghost roulette-btn-reroll" id="rouletteRerollBtn">
+                <i class="fas fa-dice" aria-hidden="true"></i>
+                <span>Losuj kolejny</span>
+            </button>
+            <a href="#" class="btn btn-secondary roulette-btn-open" id="rouletteOpenBtn">
+                <span>Otwórz przepis</span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <div class="roulette-modal__kbd" aria-hidden="true">
+            Skróty: <kbd>Spacja</kbd> losuj kolejny &bull; <kbd>←</kbd> poprzedni &bull; <kbd>Enter</kbd> otwórz &bull; <kbd>Esc</kbd> zamknij
+        </div>
+    </div>
+</div>

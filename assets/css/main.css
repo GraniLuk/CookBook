@@ -4992,3 +4992,724 @@ i.fa-brands {
     right: 0.85rem;
   }
 }
+
+/* ==========================================================================
+   TEST RECIPE ROULETTE (Navbar Trigger, /queued/ Banner, Modal & Card)
+   ========================================================================== */
+
+body.roulette-open {
+  overflow: hidden;
+}
+
+/* Navbar dice button subtle warm highlight */
+.navbar .navbar-roulette-btn {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(242, 204, 143, 0.72);
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.navbar .navbar-roulette-btn:hover {
+  background-color: var(--color-secondary) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  transform: rotate(10deg) scale(1.05);
+}
+
+/* Keep all 5 mobile navbar icons + logo comfortably spaced on 360px screens
+   Placed in @layer components so !important wins over earlier @layer components navbar rules */
+@layer components {
+  @media (max-width: 479px) {
+    .navbar .navbar-logo {
+      height: 1.9rem !important;
+      max-width: 112px !important;
+    }
+
+    .navbar .navbar-end {
+      gap: 0.15rem !important;
+    }
+
+    .navbar .navbar-icon-btn,
+    .navbar .shopping-widget__button {
+      width: 2.05rem !important;
+      height: 2.05rem !important;
+      min-height: 2.05rem !important;
+    }
+
+    .navbar .navbar-icon-btn i,
+    .navbar .shopping-widget__button i {
+      font-size: 0.92rem;
+    }
+  }
+}
+
+/* Quick Roulette Banner on /queued/ */
+.roulette-banner {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4F9F5 58%, #FDF3EE 100%);
+  border: 1.5px solid #D9E5DC;
+  border-radius: 18px;
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 1.75rem;
+  box-shadow: 0 10px 26px -18px rgba(45, 42, 38, 0.25);
+}
+
+.roulette-banner__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.roulette-banner__title {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  margin: 0 0 0.2rem;
+  color: var(--color-text);
+}
+
+.roulette-banner__desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+}
+
+.roulette-banner__cta {
+  border-radius: 9999px !important;
+  padding-inline: 1.35rem !important;
+  font-weight: 700 !important;
+  gap: 0.5rem;
+  box-shadow: 0 8px 20px -10px rgba(224, 122, 95, 0.8);
+}
+
+.roulette-banner__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.95rem;
+}
+
+/* Shared Category Chips (Banner + Modal) */
+.roulette-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.82rem;
+  border-radius: 9999px;
+  border: 1.5px solid #DCD6CA;
+  background-color: #FFFFFF;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.roulette-chip:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+  color: #355D41;
+}
+
+.roulette-chip--active,
+.roulette-chip--active:hover {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.roulette-chip__count {
+  font-size: 0.74rem;
+  opacity: 0.78;
+  font-weight: 700;
+}
+
+/* Modal Backdrop & Dialog */
+.roulette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(31, 29, 26, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.roulette-backdrop[hidden] {
+  display: none !important;
+}
+
+.roulette-backdrop.is-open {
+  opacity: 1;
+}
+
+.roulette-modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 92vh;
+  background: var(--color-bg);
+  border: 1px solid var(--color-base-300);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px -18px rgba(31, 29, 26, 0.38);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(12px) scale(0.985);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.roulette-backdrop.is-open .roulette-modal {
+  transform: translateY(0) scale(1);
+}
+
+.roulette-modal__header {
+  padding: 0.95rem 1.2rem 0.8rem;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--color-base-300);
+}
+
+.roulette-modal__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.roulette-modal__title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--color-text);
+}
+
+.roulette-modal__dice-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--color-primary-light);
+  color: #355D41;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.roulette-modal__dice-badge.is-spinning i {
+  animation: rouletteDiceSpin 0.36s cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+.roulette-modal__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-200);
+  color: var(--color-text-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.roulette-modal__close:hover {
+  background: var(--color-base-300);
+  color: var(--color-text);
+}
+
+.roulette-modal__cats {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.roulette-modal__cats::-webkit-scrollbar {
+  display: none;
+}
+
+.roulette-modal__body {
+  padding: 1rem 1.2rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.roulette-notice {
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 12px;
+  background: #FBF4E4;
+  border: 1px solid #EBD3A3;
+  color: #6B4A12;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Result Card */
+.roulette-card {
+  background: #FFFFFF;
+  border: 1px solid var(--color-base-300);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px -14px rgba(45, 42, 38, 0.18);
+}
+
+.roulette-card.is-rolling {
+  animation: rouletteCardRoll 0.22s ease;
+}
+
+.roulette-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--color-base-200);
+  overflow: hidden;
+}
+
+.roulette-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.roulette-card__badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.roulette-card__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.24rem 0.68rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--color-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.roulette-card__pill--age {
+  background: rgba(45, 42, 38, 0.78);
+  color: #FDFCF8;
+}
+
+/* Compact Fallback Header (for recipes without custom photos) */
+.roulette-card__fallback {
+  padding: 1.05rem 1.15rem 0.95rem;
+  background: linear-gradient(135deg, #EFF6F0 0%, #FBF4E6 100%);
+  border-bottom: 1px solid var(--color-base-300);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.roulette-card__fallback .roulette-card__pill--age {
+  background: #FBF4E4;
+  color: #7C5515;
+  border: 1px solid #EBD3A3;
+  box-shadow: none;
+}
+
+.roulette-card__fallback-emblem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.roulette-card__fallback-emoji {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--color-base-300);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.roulette-card__fallback-text {
+  font-size: 0.76rem;
+  color: var(--color-text-light);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.roulette-card__fallback-text strong {
+  display: block;
+  color: #355D41;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.roulette-card__body {
+  padding: 1rem 1.15rem 1.1rem;
+}
+
+.roulette-card__title {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1.38rem;
+  line-height: 1.2;
+  margin: 0 0 0.4rem;
+  color: var(--color-text);
+}
+
+.roulette-card__tagline {
+  margin: 0 0 0.8rem;
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+  line-height: 1.48;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.roulette-card__ings-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-light);
+  margin-bottom: 0.4rem;
+}
+
+.roulette-card__ings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.36rem;
+  margin-bottom: 0.85rem;
+}
+
+.roulette-ing-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background: var(--color-base-200);
+  border: 1px solid var(--color-base-300);
+  color: var(--color-text);
+}
+
+.roulette-card__macros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding-top: 0.78rem;
+  border-top: 1px solid var(--color-base-300);
+}
+
+.roulette-macro {
+  background: var(--color-base-200);
+  border-radius: 10px;
+  padding: 0.4rem 0.3rem;
+  text-align: center;
+}
+
+.roulette-macro__val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--color-text);
+  line-height: 1.15;
+}
+
+.roulette-macro__val i {
+  font-size: 0.74rem;
+}
+
+.roulette-macro__lbl {
+  font-size: 0.66rem;
+  color: var(--color-text-light);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-top: 0.12rem;
+}
+
+.roulette-loading,
+.roulette-empty {
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  color: var(--color-text-light);
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.roulette-loading i {
+  font-size: 1.75rem;
+  color: var(--color-primary);
+}
+
+/* Modal Meta Row */
+.roulette-modal__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--color-text-light);
+}
+
+.roulette-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-text);
+  user-select: none;
+}
+
+.roulette-mode-toggle input {
+  accent-color: var(--color-primary);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.roulette-pool-status {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modal Footer */
+.roulette-modal__footer {
+  padding: 0.85rem 1.2rem 1rem;
+  background: #FFFFFF;
+  border-top: 1px solid var(--color-base-300);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.roulette-btn-undo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.62rem 0.88rem;
+  border-radius: 9999px;
+  border: 1.5px solid #DCD6CA;
+  background: #FFFFFF;
+  color: var(--color-text-light);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.roulette-btn-undo:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: #355D41;
+  background: var(--color-base-200);
+}
+
+.roulette-btn-undo:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.roulette-btn-reroll,
+.roulette-btn-open {
+  flex: 1 1 0;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  gap: 0.45rem;
+  min-height: 2.65rem !important;
+  height: auto !important;
+}
+
+.roulette-btn-reroll {
+  border: 1.5px solid #DCD6CA !important;
+  background: #FFFFFF !important;
+  color: var(--color-text) !important;
+}
+
+.roulette-btn-reroll:hover {
+  border-color: var(--color-primary) !important;
+  background: var(--color-primary-light) !important;
+  color: #355D41 !important;
+}
+
+.roulette-btn-open {
+  text-decoration: none !important;
+}
+
+.roulette-modal__kbd {
+  text-align: center;
+  font-size: 0.74rem;
+  color: var(--color-text-light);
+  background: var(--color-base-200);
+  border-top: 1px solid var(--color-base-300);
+  padding: 0.42rem 1rem;
+}
+
+.roulette-modal__kbd kbd {
+  display: inline-block;
+  padding: 0.08rem 0.4rem;
+  font-size: 0.72rem;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  background: #FFFFFF;
+  border: 1px solid #DCD6CA;
+  border-radius: 5px;
+  box-shadow: 0 1px 0 #DCD6CA;
+  color: var(--color-text);
+}
+
+/* Animations */
+@keyframes rouletteDiceSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  45% { transform: rotate(200deg) scale(1.18); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes rouletteCardRoll {
+  0% { opacity: 0.35; transform: translateY(8px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Mobile Responsive Adjustments (Bottom Sheet + Horizontal Chips) */
+@media (max-width: 600px) {
+  .roulette-banner {
+    padding: 0.95rem 1rem;
+  }
+
+  .roulette-banner__top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .roulette-banner__cta {
+    width: 100%;
+  }
+
+  .roulette-banner__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .roulette-banner__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .roulette-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .roulette-modal {
+    border-radius: 22px 22px 0 0;
+    max-height: 92vh;
+  }
+
+  .roulette-modal__header {
+    padding: 0.85rem 1rem 0.7rem;
+  }
+
+  .roulette-modal__title {
+    font-size: 1.12rem;
+  }
+
+  .roulette-modal__body {
+    padding: 0.85rem 1rem;
+  }
+
+  .roulette-card__body {
+    padding: 0.85rem 0.95rem 0.95rem;
+  }
+
+  .roulette-card__title {
+    font-size: 1.22rem;
+  }
+
+  .roulette-modal__footer {
+    padding: 0.72rem 0.85rem calc(0.82rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.4rem;
+  }
+
+  .roulette-btn-undo {
+    padding: 0.56rem 0.68rem;
+  }
+
+  .roulette-btn-undo__label {
+    display: none;
+  }
+
+  .roulette-btn-reroll,
+  .roulette-btn-open {
+    font-size: 0.8rem !important;
+    padding-inline: 0.55rem !important;
+    gap: 0.3rem !important;
+    white-space: nowrap !important;
+    min-height: 2.45rem !important;
+  }
+
+  .roulette-modal__kbd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roulette-backdrop,
+  .roulette-modal,
+  .roulette-modal__dice-badge.is-spinning i,
+  .roulette-card.is-rolling,
+  .navbar .navbar-roulette-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .roulette-backdrop,
+  .roulette-banner,
+  .navbar-roulette-btn {
+    display: none !important;
+  }
+}

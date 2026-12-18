@@ -2,14 +2,14 @@
 <div class="page-section">
     <div class="page-container">
         <h1 class="title">Kolejka</h1>
-        {{ $allPages := where site.RegularPages "Params.queued" "eq" true }}
+        {{ $allPages := where site.RegularPages "Section" "eq" "queued" }}
         <p class="subtitle">{{ len $allPages }} {{ partial "pluralize-recipes.html" (len $allPages) }} w kolejce</p>
-        
+
         {{/* Define category order - meal progression through the day */}}
         {{ $categoryOrder := slice "śniadania" "obiady" "kolacje" "sałatki" "desery" "napoje" "sosy" "przekąski" }}
-        
+
         {{/* Category display names */}}
-        {{ $categoryNames := dict 
+        {{ $categoryNames := dict
             "śniadania" "☕ Śniadania"
             "obiady" "🍽️ Obiady"
             "kolacje" "🌙 Kolacje"
@@ -19,13 +19,9 @@
             "sosy" "🫙 Sosy"
             "przekąski" "🍿 Przekąski"
         }}
-        
-        {{/* Also handle URL-friendly versions */}}
-        {{ $categoryAliases := dict
-            "salatki" "sałatki"
-            "przekaski" "przekąski"
-        }}
-        
+
+        {{/* Precompute category blocks once so banner chips and sections stay 100% in sync */}}
+        {{ $categoryBlocks := slice }}
         {{ range $category := $categoryOrder }}
             {{/* Filter pages by category - handle both string and array formats */}}
             {{ $pagesEq := where $allPages "Params.categories" "eq" $category }}
@@ -42,32 +38,67 @@
                 {{ $aliasIntersect := where $allPages "Params.categories" "intersect" (slice "przekaski") }}
                 {{ $categoryPages = $categoryPages | union $aliasEq | union $aliasIntersect }}
             {{ end }}
-            
+
             {{ if gt (len $categoryPages) 0 }}
-                {{/* Sort by title first (secondary key), then by priority (primary key) - Hugo stable sort maintains title order for same priority */}}
                 {{ $sortedPages := sort $categoryPages ".Title" "asc" }}
                 {{ $sortedPages = sort $sortedPages ".Params.priority" "desc" }}
-                
-                <div class="category-section">
-                    <h2 class="category-header">{{ index $categoryNames $category }} <span class="category-count">({{ len $categoryPages }})</span></h2>
-                    <div class="recipe-grid">
-                        {{ range $sortedPages }}
-                        <div>
-                            {{ partial "summary.html" . }}
-                        </div>
-                        {{ end }}
-                    </div>
-                </div>
+                {{ $categoryBlocks = $categoryBlocks | append (dict
+                    "key" $category
+                    "label" (index $categoryNames $category)
+                    "pages" $sortedPages
+                    "count" (len $categoryPages)
+                ) }}
             {{ end }}
         {{ end }}
-        
+
+        {{/* Roulette quick banner */}}
+        {{ if gt (len $allPages) 0 }}
+        <section class="roulette-banner" aria-label="Ruletka testowych przepisów">
+            <div class="roulette-banner__top">
+                <div class="roulette-banner__copy">
+                    <h2 class="roulette-banner__title">Nie wiesz, co przetestować?</h2>
+                    <p class="roulette-banner__desc">Kliknij przycisk albo od razu kategorię — ruletka wyciągnie przepis z Twojej kolejki.</p>
+                </div>
+                <button type="button" class="btn btn-secondary roulette-banner__cta" data-roulette-trigger data-roulette-category="wszystkie">
+                    <i class="fas fa-dice" aria-hidden="true"></i>
+                    <span>Wylosuj przepis</span>
+                </button>
+            </div>
+            <div class="roulette-banner__chips" role="group" aria-label="Wylosuj przepis z kategorii">
+                <button type="button" class="roulette-chip roulette-chip--active" data-roulette-trigger data-roulette-category="wszystkie">
+                    <span>🎲 Wszystkie</span>
+                    <span class="roulette-chip__count">({{ len $allPages }})</span>
+                </button>
+                {{ range $categoryBlocks }}
+                <button type="button" class="roulette-chip" data-roulette-trigger data-roulette-category="{{ .key }}">
+                    <span>{{ .label }}</span>
+                    <span class="roulette-chip__count">({{ .count }})</span>
+                </button>
+                {{ end }}
+            </div>
+        </section>
+        {{ end }}
+
+        {{ range $categoryBlocks }}
+            <div class="category-section">
+                <h2 class="category-header">{{ .label }} <span class="category-count">({{ .count }})</span></h2>
+                <div class="recipe-grid">
+                    {{ range .pages }}
+                    <div>
+                        {{ partial "summary.html" . }}
+                    </div>
+                    {{ end }}
+                </div>
+            </div>
+        {{ end }}
+
         {{/* Handle uncategorized recipes */}}
         {{ $categorized := slice }}
         {{ range $category := $categoryOrder }}
             {{ $categorized = $categorized | append $category }}
         {{ end }}
         {{ $categorized = $categorized | append "salatki" | append "przekaski" }}
-        
+
         {{/* Filter out pages that belong to any known category */}}
         {{ $uncategorized := slice }}
         {{ range $page := $allPages }}
@@ -84,7 +115,7 @@
                 {{ $uncategorized = $uncategorized | append $page }}
             {{ end }}
         {{ end }}
-        
+
         {{ if gt (len $uncategorized) 0 }}
             <div class="category-section">
                 <h2 class="category-header">📋 Inne <span class="category-count">({{ len $uncategorized }})</span></h2>
