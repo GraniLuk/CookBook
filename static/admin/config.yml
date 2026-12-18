@@ -521,6 +521,7 @@ _shared_fields:
       - { label: "śmietana kremowa", value: "śmietana kremowa" }
       - { label: "śmietanka", value: "śmietanka" }
       - { label: "śmietanka 30%", value: "śmietanka 30%" }
+      - { label: "śmietanka 36%", value: "śmietanka 36%" }
       - { label: "świeże drożdże", value: "świeże drożdże" }
       - { label: "żelatyna", value: "żelatyna" }
       - { label: "żurawina", value: "żurawina" }
