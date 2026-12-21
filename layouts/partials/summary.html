@@ -5,7 +5,7 @@
             {{- if and .Params.recipe_image (fileExists (printf "static/%s" .Params.recipe_image)) -}}
                 {{- $image_url = partial "asset-url.html" (printf "/%s" .Params.recipe_image) -}}
             {{- end -}}
-            <img class="rounded-t-2xl w-full h-full object-cover" src="{{ $image_url }}" alt="Zdjęcie przepisu">
+            <img class="rounded-t-2xl w-full h-full object-cover" src="{{ $image_url }}" alt="Zdjęcie przepisu" loading="lazy">
                 {{- if .Params.queued -}}
                 <div class="priority-badge">
                     {{- $priority := default 1 .Params.priority -}}
