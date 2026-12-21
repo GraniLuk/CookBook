@@ -6,6 +6,7 @@ draft: false
 readyToTest: false
 link: https://www.youtube.com/watch?v=5dtlGZke2Zg
 recipe_image: images/recipe-headers/salatka_big_mac.avif
+video_file: videos/salatka-big-mac.mp4
 date: 2025-08-18 12:00:00+00:00
 tags:
 - low carb

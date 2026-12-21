@@ -259,6 +259,7 @@ _shared_fields:
       - { label: "makaron tagliatelle", value: "makaron tagliatelle" }
       - { label: "makaron udon", value: "makaron udon" }
       - { label: "makaron z zupek chińskich", value: "makaron z zupek chińskich" }
+      - { label: "makrela wędzona", value: "makrela wędzona" }
       - { label: "maliny", value: "maliny" }
       - { label: "maliny liofilizowane", value: "maliny liofilizowane" }
       - { label: "mandarynka", value: "mandarynka" }
