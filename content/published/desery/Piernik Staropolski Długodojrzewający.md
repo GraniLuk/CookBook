@@ -62,6 +62,10 @@ shopping_ingredients:
 - name: miękkiego masła
   amount: 140
   unit: g
+- name: cytryna
+  amount: 1
+  unit: szt.
+  note: sok z ok. 1/2 cytryny (do kremu)
 - name: powidła śliwkowe
   amount: 1
   unit: szt.
@@ -74,7 +78,7 @@ shopping_ingredients:
 servings: 3
 prep_time: 20
 cook: true
-cook_time: 23
+cook_time: 20
 calories: 805
 protein: 11
 fat: 27
@@ -102,6 +106,7 @@ fodmap:
 * 120 g cukru
 * 8 łyżek kaszy manny
 * 140 g miękkiego masła
+* Sok z ok. 1/2 cytryny
 * Przełożenie i dekoracja:
 * Ok. 600 g powideł śliwkowych
 * Polewa: 200 ml śmietanki 30% + 200 g gorzkiej czekolady
@@ -115,11 +120,11 @@ fodmap:
 4. Ciasto przykryj bawełnianą ściereczką i wstaw do lodówki na 6-8 tygodni.
 5. **Pieczenie (ok. tydzień przed świętami):** Wyjmij ciasto z lodówki na posypany mąką blat. Zarób chwilę szybko.
 6. Podziel ciasto na 3 równe części (każda ok. 780 g).
-7. Każdą część rozwałkuj (delikatnie podsypując mąką) na prostokąt o wymiarach 39x29 cm (standardowa płaska blaszka z piekarnika).
-8. Każdy blat piecz pojedynczo w nagrzanym piekarniku: 175°C z termoobiegiem przez ok. 23 minuty.
+7. Każdą część rozwałkuj na prostokąt o wymiarach 39x29 cm (standardowa płaska blaszka z piekarnika) – bezpośrednio na papierze do pieczenia lub małe skrawki na blacie posmarowanym olejem i dokładaj na blachę wyłożoną papierem.
+8. Każdy blat piecz pojedynczo w nagrzanym piekarniku: 175°C z termoobiegiem przez ok. 20 minut.
 9. Upieczone blaty owiń w papier i zostaw na blacie na 2 dni, aby odpoczęły.
 10. **Przygotowanie kremu i polewy:** Zagotuj mleko z cukrem. Dodaj kaszę manną i mieszaj energicznie, gotując na wolnym ogniu przez 3-4 minuty, aż zgęstnieje. Odstaw do całkowitego ostudzenia.
-11. Zmiksuj miękkie masło, stopniowo dodając ostudzoną kaszę manną.
+11. Zmiksuj miękkie masło, stopniowo dodając ostudzoną kaszę manną, a na koniec dodaj sok z ok. 1/2 cytryny i wymieszaj.
 12. Polewa: Podgrzej mocno śmietankę 30%. Zdejmij z ognia, wrzuć pokruszoną czekoladę i wymieszaj do uzyskania gładkiej polewy (ilość wystarczy na 3 oddzielne pierniki).
 13. **Składanie piernika:** Pierwszy blat posmaruj całym przygotowanym kremem z kaszy manny. Przykryj drugim blatem i dociśnij.
 14. Drugi blat posmaruj powidłami śliwkowymi (600 g).
@@ -141,7 +146,8 @@ fodmap:
 | Mleko (krem)         | 550       | 275            | 18.7       | 16.5         | 27.5            |            |
 | Cukier (krem)        | 120       | 480            | 0.0        | 0.0          | 120.0           |            |
 | Masło (krem)         | 140       | 1008           | 1.4        | 112.0        | 0.0             |            |
+| Sok z cytryny (krem) | 20        | 5              | 0.1        | 0.0          | 1.4             |            |
 | Powidła śliwkowe     | 600       | 1800           | 6.0        | 0.0          | 450.0           |            |
 | Śmietanka 30%        | 200       | 600            | 4.0        | 60.0         | 6.0             |            |
 | Czekolada gorzka     | 200       | 1000           | 12.0       | 60.0         | 80.0            |            |
-| **RAZEM:**           | **4315**  | **14488**      | **198.6**  | **479.7**    | **2340.0**      |
+| **RAZEM:**           | **4335**  | **14493**      | **198.7**  | **479.7**    | **2341.4**      |

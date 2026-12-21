@@ -13,15 +13,15 @@ tags:
 - ciastka
 - słodkie
 - xmas
-tagline: "Mięciutkie i puszyste korzenne pierniczki zanurzone na gorąco w słodkim, mlecznym lukrze – idealne na Święta i długo zachowujące świeżość."
+tagline: "Mięciutkie i puszyste korzenne pierniczki zanurzone na gorąco w słodko-kwaskowym lukrze cytrynowym – idealne na Święta i długo zachowujące świeżość."
 ingredients:
 - mąka pszenna
 - cukier puder
 - miód
 - masło
 - cukier
-- mleko
 - jajko
+- cytryna
 shopping_ingredients:
 - name: miód
   amount: 150
@@ -64,10 +64,10 @@ shopping_ingredients:
   amount: 350
   unit: g
   note: do lukru
-- name: mleko
-  amount: 70
-  unit: g
-  note: do lukru (ok. 70 ml)
+- name: cytryna
+  amount: 1
+  unit: szt.
+  note: sok do lukru (ok. 45 ml)
 - name: olej
   amount: 1
   unit: łyżeczka
@@ -76,7 +76,7 @@ servings: 24
 prep_time: 20
 cook: true
 cook_time: 8
-calories: 181
+calories: 179
 protein: 2
 fat: 4
 carbohydrate: 35
@@ -85,11 +85,10 @@ diets:
 fodmap:
   status: depends
   serving_ok: Wymaga modyfikacji
-  notes: W wersji oryginalnej pierniczki są bogate w FODMAP ze względu na miód (nadmiar fruktozy) oraz mąkę pszenną (fruktany). Niewielka ilość mleka w lukrze (ok. 3 g na pierniczek) w małej porcji zwykle jest tolerowana, ale przy większej liczbie sztuk warto sięgnąć po mleko bez laktozy. Masło, jajko, cukier oraz pojedyncze przyprawy korzenne są bezpieczne na diecie low FODMAP.
+  notes: W wersji oryginalnej pierniczki są bogate w FODMAP ze względu na miód (nadmiar fruktozy) oraz mąkę pszenną (fruktany). Lukier z cukru pudru i soku z cytryny (ok. 2 g soku na pierniczek) jest bezpieczny na diecie low FODMAP, podobnie jak masło, jajko, cukier oraz pojedyncze przyprawy korzenne.
   substitutions:
   - 'Zamiast miodu (150 g): czysty syrop klonowy lub syrop ryżowy (jeśli syrop jest rzadszy, zmniejsz ilość wrzątku do ok. 30–35 g)'
   - 'Zamiast mąki pszennej (380 g): bezglutenowa mieszanka mąk do wypieków (np. ryżowa, kukurydziana i skrobia ziemniaczana)'
-  - 'Zamiast tradycyjnego mleka w lukrze: mleko bez laktozy lub napój migdałowy bez dodatków'
   - 'Zamiast gotowej przyprawy do piernika (często zawierającej mąkę pszenną): użyj wyłącznie osobnych przypraw z przepisu'
 ---
 
@@ -109,7 +108,7 @@ fodmap:
 
 ### Lukier
 - 350 g cukru pudru
-- 70 g mleka
+- sok z 1 cytryny (ok. 45 ml)
 
 ## Sposób przygotowania
 
@@ -120,7 +119,7 @@ fodmap:
 5. **Studzenie i wyrabianie ciasta:** Odłóż ciasto pod przykryciem na 10–15 minut, aby lekko przestygło, a następnie wyrób je chwilę rękami. Ciasto będzie dość lepkie – jeśli będzie kleić się do blatu lub wałka, wysmaruj je delikatnie olejem, ale nie podsypuj mąką.
 6. **Wałkowanie i wykrawanie:** Rozwałkuj ciasto na dość gruby placek (ok. 6–8 mm). Wycinaj dowolne kształty i przekładaj pierniczki na przygotowane blaszki.
 7. **Pieczenie:** Piecz w 190°C (góra–dół) lub 180°C (termoobieg) przez 7–8 minut – tylko do delikatnego zarumienienia.
-8. **Lukier:** W międzyczasie przygotuj lukier, dokładnie mieszając cukier puder z mlekiem do uzyskania jednolitej konsystencji.
+8. **Lukier:** W międzyczasie przygotuj lukier, dokładnie mieszając cukier puder z sokiem z 1 cytryny do uzyskania jednolitej konsystencji (jeśli cytryna da mniej soku i lukier będzie zbyt gęsty, możesz dodać odrobinę gorącej wody).
 9. **Lukrowanie i przechowywanie:** Wyjmij pierniczki z piekarnika i od razu, jeszcze gorące, zamaczaj w lukrze. Odkładaj na kratkę do studzenia. Po całkowitym wystudzeniu przechowuj w szczelnie zamkniętym pojemniku – długo pozostaną miękkie i puszyste.
 
 ## Podsumowanie wartości odżywczych (całe danie)
@@ -134,13 +133,13 @@ fodmap:
 | Mąka pszenna | 380 | 1315 | 38.0 | 3.8 | 277.4 |
 | Przyprawy korzenne (mix) | 12 | 32 | 0.6 | 0.5 | 8.5 |
 | Cukier puder (lukier) | 350 | 1400 | 0.0 | 0.0 | 350.0 |
-| Mleko 2% (lukier) | 70 | 35 | 2.3 | 1.4 | 3.4 |
-| **RAZEM:** | **1187** | **4332** | **49.0** | **92.9** | **834.0** |
+| Sok z cytryny (1 szt., lukier) | 45 | 10 | 0.2 | 0.1 | 3.1 |
+| **RAZEM:** | **1162** | **4307** | **46.9** | **91.6** | **833.7** |
 
 ---
 
 ### Wartości odżywcze na 1 porcję (1 pierniczek z 24 szt.):
-- **Kalorie:** 181 kcal
+- **Kalorie:** 179 kcal
 - **Białko:** 2.0 g
-- **Tłuszcze:** 3.9 g
-- **Węglowodany:** 34.8 g
+- **Tłuszcze:** 3.8 g
+- **Węglowodany:** 34.7 g
