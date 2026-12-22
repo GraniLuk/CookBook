@@ -455,12 +455,27 @@
     }
 
     /**
+     * Stamp original DOM order on recipe cards once for instant in-place sort reset
+     */
+    function captureOriginalOrder() {
+        const container = document.querySelector('.recipe-grid');
+        if (!container) return;
+        const cards = container.querySelectorAll('.recipe-grid-item[data-ingredients]');
+        cards.forEach((card, index) => {
+            if (!card.dataset.originalIndex) {
+                card.dataset.originalIndex = String(index);
+            }
+        });
+    }
+
+    /**
      * Sort recipes by rating
      */
     function sortByRating(order = 'desc') {
         const container = document.querySelector('.recipe-grid');
         if (!container) return;
 
+        captureOriginalOrder();
         const cards = [...container.querySelectorAll('.recipe-grid-item[data-ingredients]')];
 
         cards.sort((a, b) => {
@@ -483,11 +498,16 @@
     }
 
     /**
-     * Reset sort to default (DOM order)
+     * Reset sort to default (original DOM order) without reloading the page
      */
     function resetSort() {
-        // Reload page to reset order (or store original order)
-        location.reload();
+        const container = document.querySelector('.recipe-grid');
+        if (!container) return;
+
+        captureOriginalOrder();
+        const cards = [...container.querySelectorAll('.recipe-grid-item[data-ingredients]')];
+        cards.sort((a, b) => Number(a.dataset.originalIndex || 0) - Number(b.dataset.originalIndex || 0));
+        cards.forEach(card => container.appendChild(card));
     }
 
     /**
@@ -552,6 +572,7 @@
         }
 
         // Sort dropdown
+        captureOriginalOrder();
         const sortSelect = document.getElementById('sortSelect');
         if (sortSelect) {
             sortSelect.addEventListener('change', (e) => {
@@ -561,8 +582,7 @@
                 } else if (value === 'rating-asc') {
                     sortByRating('asc');
                 } else {
-                    // Default - reload to reset
-                    location.reload();
+                    resetSort();
                 }
             });
         }

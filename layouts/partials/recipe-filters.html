@@ -7,99 +7,161 @@
 {{- end -}}
 <div class="filter-wrapper" id="filterContainer" data-default-show-test="{{ if $defaultShowTest }}true{{ else }}false{{ end }}">
     <div class="filter-compact" id="filterCompact">
-        <button type="button" class="btn btn-sm btn-ghost filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="filterExpanded">
-            <span class="inline-flex items-center text-sm">
-                <i class="fas fa-sliders" aria-hidden="true"></i>
-            </span>
+        <button type="button" class="filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="filterExpanded">
+            <i class="fas fa-sliders filter-toggle__icon" aria-hidden="true"></i>
             <span>Filtruj i sortuj</span>
-            <span class="inline-flex items-center text-sm">
-                <i class="fas fa-chevron-down" aria-hidden="true"></i>
-            </span>
+            <span class="filter-toggle__badge" id="filterActiveCount" hidden>0</span>
+            <i class="fas fa-chevron-down filter-toggle__chevron" aria-hidden="true"></i>
         </button>
         <div id="quickFilterStatus" class="quick-filter-status"></div>
     </div>
-    <div class="filter-expanded box" id="filterExpanded" style="display: none;">
-        <div class="flex justify-between items-center mb-3">
-            <h2 class="text-base font-serif mb-0">Filtruj i sortuj przepisy</h2>
-            <button type="button" id="closeFilter" aria-label="Zamknij filtry" title="Zamknij filtry">
-                <i class="fas fa-times" aria-hidden="true"></i>
-            </button>
-        </div>
 
-        <!-- Recipe Type Filter Checkboxes -->
-        <div class="field mb-4">
-            <label class="label text-sm mb-2">Pokaż przepisy:</label>
-            <div class="control flex flex-wrap gap-x-5 gap-y-2">
-                <label class="flex items-center cursor-pointer">
-                    <input type="checkbox" id="showOfficialCheckbox" checked>
-                    <span class="ml-2">Oficjalne przepisy</span>
-                </label>
-                <label class="flex items-center cursor-pointer">
-                    <input type="checkbox" id="showTestCheckbox" {{ if $defaultShowTest }}checked{{ end }}>
-                    <span class="ml-2">Przepisy testowe</span>
-                </label>
+    <div class="filter-expanded" id="filterExpanded" style="display: none;">
+        <div class="filter-panel__header">
+            <div class="filter-panel__title-group">
+                <h2 class="filter-panel__title">Filtruj i sortuj</h2>
+                <div class="filter-results-pill" id="filterResults" role="status" aria-live="polite">
+                    <span id="resultsCount">Pokazuję wszystkie przepisy</span>
+                </div>
             </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-            {{ if $showCategories }}
-            <div class="control">
-                <details class="dropdown" id="categoryDropdown">
-                    <summary class="btn btn-sm btn-ghost rounded">
-                        <span>Wybierz kategorie</span>
-                        <i class="fas fa-angle-down ml-1 text-xs" aria-hidden="true"></i>
-                    </summary>
-                    <div class="dropdown-content bg-base-100 rounded shadow-md border border-base-300 mt-1 min-w-[200px] max-h-[250px] overflow-y-auto">
-                        <div class="px-2 py-1.5 border-b border-base-200">
-                            <div class="flex items-center gap-1.5">
-                                <i class="fas fa-search text-xs text-base-content/50" aria-hidden="true"></i>
-                                <input class="bg-transparent border-none outline-none text-sm flex-1 py-0.5" type="text" id="categorySearch"
-                                    placeholder="Szukaj..." aria-label="Szukaj kategorii">
-                            </div>
-                        </div>
-                        <div id="categoryList"></div>
-                    </div>
-                </details>
-            </div>
-            {{ end }}
-            <div class="control">
-                <details class="dropdown" id="ingredientDropdown">
-                    <summary class="btn btn-sm btn-ghost rounded">
-                        <span>Wybierz składniki</span>
-                        <i class="fas fa-angle-down ml-1 text-xs" aria-hidden="true"></i>
-                    </summary>
-                    <div class="dropdown-content bg-base-100 rounded shadow-md border border-base-300 mt-1 min-w-[200px] max-h-[250px] overflow-y-auto">
-                        <div class="px-2 py-1.5 border-b border-base-200">
-                            <div class="flex items-center gap-1.5">
-                                <i class="fas fa-search text-xs text-base-content/50" aria-hidden="true"></i>
-                                <input class="bg-transparent border-none outline-none text-sm flex-1 py-0.5" type="text" id="ingredientSearch"
-                                    placeholder="Szukaj..." aria-label="Szukaj składników">
-                            </div>
-                        </div>
-                        <div id="ingredientList"></div>
-                    </div>
-                </details>
-            </div>
-            <div class="control">
-                <button type="button" class="btn btn-sm btn-ghost" id="clearFilters">
-                    <span class="inline-flex items-center text-sm">
-                        <i class="fas fa-times" aria-hidden="true"></i>
-                    </span>
+            <div class="filter-panel__actions">
+                <button type="button" class="filter-clear-btn" id="clearFilters" disabled>
+                    <i class="fas fa-rotate-left" aria-hidden="true"></i>
                     <span>Wyczyść</span>
                 </button>
-            </div>
-            <div class="control">
-                <select id="sortSelect" class="select select-bordered select-sm" aria-label="Sortowanie przepisów">
-                    <option value="default">Sortuj: Domyślnie</option>
-                    <option value="rating-desc">Sortuj: Ocena ↓</option>
-                    <option value="rating-asc">Sortuj: Ocena ↑</option>
-                </select>
+                <button type="button" class="filter-close-btn" id="closeFilter" aria-label="Zamknij filtry" title="Zamknij filtry">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
             </div>
         </div>
-        <div class="flex flex-wrap gap-2 mt-3" id="selectedCategories"></div>
-        <div class="flex flex-wrap gap-2 mt-2" id="selectedIngredients"></div>
-        <div class="alert alert-info text-sm mt-3" id="filterResults">
-            <p id="resultsCount">Pokazuję wszystkie przepisy</p>
+
+        <div class="filter-panel__grid">
+            <div class="filter-group filter-group--type">
+                <span class="filter-group__label">Typ przepisów</span>
+                <div class="filter-controls-row">
+                    <label class="filter-type-pill is-checked" for="showOfficialCheckbox">
+                        <input type="checkbox" id="showOfficialCheckbox" class="filter-type-pill__input" checked>
+                        <span class="filter-type-pill__check" aria-hidden="true">
+                            <i class="fas fa-check"></i>
+                        </span>
+                        <span>Oficjalne</span>
+                    </label>
+                    <label class="filter-type-pill{{ if $defaultShowTest }} is-checked{{ end }}" for="showTestCheckbox">
+                        <input type="checkbox" id="showTestCheckbox" class="filter-type-pill__input"{{ if $defaultShowTest }} checked{{ end }}>
+                        <span class="filter-type-pill__check" aria-hidden="true">
+                            <i class="fas fa-check"></i>
+                        </span>
+                        <span>Testowe</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="filter-group filter-group--filters">
+                <span class="filter-group__label">Filtruj według</span>
+                <div class="filter-controls-row">
+                    {{ if $showCategories }}
+                    <details class="filter-dropdown" id="categoryDropdown">
+                        <summary class="filter-dropdown__trigger">
+                            <i class="fas fa-folder-open filter-dropdown__icon" aria-hidden="true"></i>
+                            <span class="filter-dropdown__label">Kategorie</span>
+                            <span class="filter-dropdown__badge" id="categoryBadge" hidden>0</span>
+                            <i class="fas fa-chevron-down filter-dropdown__chevron" aria-hidden="true"></i>
+                        </summary>
+                        <div class="filter-dropdown__menu">
+                            <div class="filter-dropdown__search">
+                                <div class="filter-dropdown__search-box">
+                                    <i class="fas fa-search filter-dropdown__search-icon" aria-hidden="true"></i>
+                                    <input class="filter-dropdown__search-input" type="text" id="categorySearch"
+                                        placeholder="Szukaj kategorii..." aria-label="Szukaj kategorii" autocomplete="off">
+                                    <button type="button" class="filter-dropdown__search-clear" data-clear-search="categorySearch"
+                                        aria-label="Wyczyść wyszukiwanie" hidden>
+                                        <i class="fas fa-times" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="filter-dropdown__list" id="categoryList"></div>
+                            <div class="filter-dropdown__empty" id="categoryEmpty" hidden>Brak pasujących kategorii</div>
+                            <div class="filter-dropdown__footer" id="categoryFooter" hidden>
+                                <span class="filter-dropdown__footer-count" id="categoryFooterCount"></span>
+                                <div class="filter-dropdown__footer-actions">
+                                    <button type="button" class="filter-dropdown__link" data-clear-dropdown="category">Odznacz</button>
+                                    <button type="button" class="filter-dropdown__done" data-close-dropdown="categoryDropdown">Gotowe</button>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                    {{ end }}
+
+                    <details class="filter-dropdown" id="ingredientDropdown">
+                        <summary class="filter-dropdown__trigger">
+                            <i class="fas fa-carrot filter-dropdown__icon" aria-hidden="true"></i>
+                            <span class="filter-dropdown__label">Składniki</span>
+                            <span class="filter-dropdown__badge" id="ingredientBadge" hidden>0</span>
+                            <i class="fas fa-chevron-down filter-dropdown__chevron" aria-hidden="true"></i>
+                        </summary>
+                        <div class="filter-dropdown__menu">
+                            <div class="filter-dropdown__search">
+                                <div class="filter-dropdown__search-box">
+                                    <i class="fas fa-search filter-dropdown__search-icon" aria-hidden="true"></i>
+                                    <input class="filter-dropdown__search-input" type="text" id="ingredientSearch"
+                                        placeholder="Szukaj składników..." aria-label="Szukaj składników" autocomplete="off">
+                                    <button type="button" class="filter-dropdown__search-clear" data-clear-search="ingredientSearch"
+                                        aria-label="Wyczyść wyszukiwanie" hidden>
+                                        <i class="fas fa-times" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="filter-dropdown__list" id="ingredientList"></div>
+                            <div class="filter-dropdown__empty" id="ingredientEmpty" hidden>Brak pasujących składników</div>
+                            <div class="filter-dropdown__footer" id="ingredientFooter" hidden>
+                                <span class="filter-dropdown__footer-count" id="ingredientFooterCount"></span>
+                                <div class="filter-dropdown__footer-actions">
+                                    <button type="button" class="filter-dropdown__link" data-clear-dropdown="ingredient">Odznacz</button>
+                                    <button type="button" class="filter-dropdown__done" data-close-dropdown="ingredientDropdown">Gotowe</button>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <div class="filter-group filter-group--sort">
+                <span class="filter-group__label">Sortowanie</span>
+                <select id="sortSelect" class="sr-only" aria-label="Sortowanie przepisów" tabindex="-1">
+                    <option value="default">Domyślnie</option>
+                    <option value="rating-desc">Ocena: od najwyższej</option>
+                    <option value="rating-asc">Ocena: od najniższej</option>
+                </select>
+                <details class="filter-dropdown filter-dropdown--sort" id="sortDropdown">
+                    <summary class="filter-dropdown__trigger">
+                        <i class="fas fa-arrow-down-wide-short filter-dropdown__icon" aria-hidden="true"></i>
+                        <span class="filter-dropdown__label" id="sortDropdownLabel">Domyślnie</span>
+                        <i class="fas fa-chevron-down filter-dropdown__chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="filter-dropdown__menu filter-dropdown__menu--sort" role="listbox" aria-label="Sortowanie przepisów">
+                        <button type="button" class="filter-sort-option is-selected" data-sort-value="default" role="option" aria-selected="true">
+                            <i class="fas fa-bars-staggered filter-sort-option__icon" aria-hidden="true"></i>
+                            <span class="filter-sort-option__label">Domyślnie</span>
+                            <i class="fas fa-check filter-sort-option__check" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="filter-sort-option" data-sort-value="rating-desc" role="option" aria-selected="false">
+                            <i class="fas fa-star filter-sort-option__icon" aria-hidden="true"></i>
+                            <span class="filter-sort-option__label">Ocena: od najwyższej</span>
+                            <i class="fas fa-check filter-sort-option__check" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="filter-sort-option" data-sort-value="rating-asc" role="option" aria-selected="false">
+                            <i class="fas fa-star-half-stroke filter-sort-option__icon" aria-hidden="true"></i>
+                            <span class="filter-sort-option__label">Ocena: od najniższej</span>
+                            <i class="fas fa-check filter-sort-option__check" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <div class="filter-active-bar" id="filterActiveBar" hidden>
+            <div class="filter-chips" id="selectedCategories"></div>
+            <div class="filter-chips" id="selectedIngredients"></div>
         </div>
     </div>
 </div>

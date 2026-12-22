@@ -1,5 +1,5 @@
 // Recipe Filter for Recipe Cookbook
-// Handles multi-select ingredient filtering, draft filter, and other recipe filters
+// Handles multi-select category & ingredient filtering, recipe type toggles, and custom sort dropdown
 
 (function () {
     'use strict';
@@ -11,9 +11,16 @@
     let allRecipeCards = [];
     let totalRecipes = 0;
     let isExpanded = false;
-    let hasOpenedFilter = false;     // Track if filter has been opened
-    let showOfficialRecipes = true;  // Official recipes filter state (default: true)
-    let showTestRecipes = false;     // Test recipes filter state (readyToTest)
+    let defaultShowTest = false;
+    let showOfficialRecipes = true;
+    let showTestRecipes = false;
+    let currentSortValue = 'default';
+
+    const SORT_LABELS = {
+        'default': 'Domyślnie',
+        'rating-desc': 'Ocena: od najwyższej',
+        'rating-asc': 'Ocena: od najniższej'
+    };
 
     // Initialize the filter on page load
     function init() {
@@ -21,44 +28,37 @@
         totalRecipes = allRecipeCards.length;
 
         if (totalRecipes === 0) {
-            // No recipe cards on this page (e.g., single recipe page) - silently exit
             return;
         }
 
-        // Respect page-level default for test recipes (true on category/tag pages, false on home)
         const filterContainer = document.getElementById('filterContainer');
-        const defaultShowTest = filterContainer && filterContainer.getAttribute('data-default-show-test') === 'true';
+        defaultShowTest = Boolean(filterContainer && filterContainer.getAttribute('data-default-show-test') === 'true');
         showTestRecipes = defaultShowTest;
-        if (defaultShowTest) {
-            hasOpenedFilter = true;
-        }
+        showOfficialRecipes = true;
+
+        const officialCheckbox = document.getElementById('showOfficialCheckbox');
         const testCheckbox = document.getElementById('showTestCheckbox');
+        if (officialCheckbox) {
+            officialCheckbox.checked = showOfficialRecipes;
+        }
         if (testCheckbox) {
             testCheckbox.checked = showTestRecipes;
         }
-
-        // Debug: Log draft status
-        let draftCount = 0;
-        let testCount = 0;
-        allRecipeCards.forEach(card => {
-            const isDraft = card.getAttribute('data-draft');
-            const isReadyToTest = card.getAttribute('data-ready-to-test');
-            if (isDraft === 'true') {
-                draftCount++;
-            }
-            if (isReadyToTest === 'true') {
-                testCount++;
-            }
-        });
-        console.log(`Found ${totalRecipes} recipes, ${draftCount} drafts, ${testCount} ready to test`);
+        syncTypePillStates();
 
         extractAllIngredients();
         extractAllCategories();
         populateIngredientsDropdown();
         populateCategoriesDropdown();
         attachEventListeners();
-        filterRecipes(); // Apply initial filter to hide drafts
-        updateResultsCount();
+
+        const sortSelect = document.getElementById('sortSelect');
+        if (sortSelect && sortSelect.value) {
+            currentSortValue = sortSelect.value;
+            syncSortDropdownUI(currentSortValue);
+        }
+
+        updateAllFilterUI();
     }
 
     // Extract all unique ingredients from recipe cards
@@ -103,49 +103,54 @@
         });
     }
 
+    // Create a modern checkbox option label for dropdowns
+    function createDropdownOption(value, onToggle) {
+        const label = document.createElement('label');
+        label.className = 'filter-dropdown__option';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'filter-dropdown__checkbox';
+        checkbox.value = value;
+
+        const text = document.createElement('span');
+        text.className = 'filter-dropdown__option-text';
+        text.textContent = capitalizeFirst(value);
+
+        label.appendChild(checkbox);
+        label.appendChild(text);
+
+        checkbox.addEventListener('change', function () {
+            label.classList.toggle('is-selected', this.checked);
+            onToggle(this.value, this.checked);
+            updateAllFilterUI();
+        });
+
+        return label;
+    }
+
     // Populate the ingredients dropdown with checkboxes
     function populateIngredientsDropdown() {
         const ingredientList = document.getElementById('ingredientList');
         if (!ingredientList) return;
 
+        ingredientList.innerHTML = '';
+
         if (allIngredients.size === 0) {
-            ingredientList.innerHTML = '<div class="dropdown-item"><em>Brak składników do filtrowania</em></div>';
+            ingredientList.innerHTML = '<div class="filter-dropdown__empty">Brak składników do filtrowania</div>';
             return;
         }
 
-        // Sort ingredients alphabetically
-        const sortedIngredients = Array.from(allIngredients).sort();
-
+        const sortedIngredients = Array.from(allIngredients).sort((a, b) => a.localeCompare(b, 'pl'));
         sortedIngredients.forEach(ingredient => {
-            const item = document.createElement('div');
-            item.className = 'dropdown-item';
-
-            const label = document.createElement('label');
-            label.className = 'checkbox';
-
-            const checkbox = document.createElement('input');
-            checkbox.type = 'checkbox';
-            checkbox.value = ingredient;
-
-            const text = document.createTextNode(capitalizeFirst(ingredient));
-
-            label.appendChild(checkbox);
-            label.appendChild(text);
-            item.appendChild(label);
-
-            ingredientList.appendChild(item);
-
-            // Add click event to checkbox
-            checkbox.addEventListener('change', function () {
-                if (this.checked) {
-                    selectedIngredients.add(this.value);
+            const option = createDropdownOption(ingredient, (val, checked) => {
+                if (checked) {
+                    selectedIngredients.add(val);
                 } else {
-                    selectedIngredients.delete(this.value);
+                    selectedIngredients.delete(val);
                 }
-                updateSelectedDisplay();
-                updateQuickStatus();
-                filterRecipes();
             });
+            ingredientList.appendChild(option);
         });
     }
 
@@ -154,71 +159,93 @@
         const categoryList = document.getElementById('categoryList');
         if (!categoryList) return;
 
+        categoryList.innerHTML = '';
+
         if (allCategories.size === 0) {
-            categoryList.innerHTML = '<div class="dropdown-item"><em>Brak kategorii do filtrowania</em></div>';
+            categoryList.innerHTML = '<div class="filter-dropdown__empty">Brak kategorii do filtrowania</div>';
             return;
         }
 
-        // Sort categories alphabetically
-        const sortedCategories = Array.from(allCategories).sort();
-
+        const sortedCategories = Array.from(allCategories).sort((a, b) => a.localeCompare(b, 'pl'));
         sortedCategories.forEach(category => {
-            const item = document.createElement('div');
-            item.className = 'dropdown-item';
-
-            const label = document.createElement('label');
-            label.className = 'checkbox';
-
-            const checkbox = document.createElement('input');
-            checkbox.type = 'checkbox';
-            checkbox.value = category;
-
-            const text = document.createTextNode(capitalizeFirst(category));
-
-            label.appendChild(checkbox);
-            label.appendChild(text);
-            item.appendChild(label);
-
-            categoryList.appendChild(item);
-
-            // Add click event to checkbox
-            checkbox.addEventListener('change', function () {
-                if (this.checked) {
-                    selectedCategories.add(this.value);
+            const option = createDropdownOption(category, (val, checked) => {
+                if (checked) {
+                    selectedCategories.add(val);
                 } else {
-                    selectedCategories.delete(this.value);
+                    selectedCategories.delete(val);
                 }
-                updateSelectedCategoriesDisplay();
-                filterRecipes();
             });
+            categoryList.appendChild(option);
         });
+    }
+
+    // Sync active visual state on recipe type pill labels
+    function syncTypePillStates() {
+        ['showOfficialCheckbox', 'showTestCheckbox'].forEach(id => {
+            const input = document.getElementById(id);
+            if (input && input.parentElement && input.parentElement.classList.contains('filter-type-pill')) {
+                input.parentElement.classList.toggle('is-checked', input.checked);
+            }
+        });
+    }
+
+    // Close all dropdowns except the optional excluded one
+    function closeAllDropdowns(exceptDropdown = null) {
+        const ids = ['categoryDropdown', 'ingredientDropdown', 'sortDropdown'];
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el !== exceptDropdown && el.open) {
+                el.open = false;
+            }
+        });
+    }
+
+    // Sync custom sort dropdown UI from the select value
+    function syncSortDropdownUI(value) {
+        const normalized = SORT_LABELS[value] ? value : 'default';
+        currentSortValue = normalized;
+
+        const sortDropdown = document.getElementById('sortDropdown');
+        const sortLabel = document.getElementById('sortDropdownLabel');
+        if (sortLabel) {
+            sortLabel.textContent = SORT_LABELS[normalized];
+        }
+        if (sortDropdown) {
+            sortDropdown.classList.toggle('has-selection', normalized !== 'default');
+            sortDropdown.querySelectorAll('.filter-sort-option').forEach(btn => {
+                const isSelected = btn.getAttribute('data-sort-value') === normalized;
+                btn.classList.toggle('is-selected', isSelected);
+                btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            });
+        }
     }
 
     // Attach event listeners to UI controls
     function attachEventListeners() {
-        // Get commonly used elements
-        const dropdown = document.getElementById('ingredientDropdown');
+        const ingredientDropdown = document.getElementById('ingredientDropdown');
         const categoryDropdown = document.getElementById('categoryDropdown');
-        const searchInput = document.getElementById('ingredientSearch');
-        const categorySearchInput = document.getElementById('categorySearch');
+        const sortDropdown = document.getElementById('sortDropdown');
+        const ingredientSearch = document.getElementById('ingredientSearch');
+        const categorySearch = document.getElementById('categorySearch');
+        const sortSelect = document.getElementById('sortSelect');
 
-        // Official recipes checkbox event listener
+        // Official recipes checkbox
         const officialCheckbox = document.getElementById('showOfficialCheckbox');
         if (officialCheckbox) {
             officialCheckbox.addEventListener('change', function () {
                 showOfficialRecipes = this.checked;
-                console.log('Show official recipes:', showOfficialRecipes);
-                filterRecipes();
+                syncTypePillStates();
+                updateAllFilterUI();
             });
         }
 
-        // Test recipes checkbox event listener (readyToTest)
+        // Test recipes checkbox (readyToTest)
         const testCheckbox = document.getElementById('showTestCheckbox');
         if (testCheckbox) {
             testCheckbox.addEventListener('change', function () {
                 showTestRecipes = this.checked;
-                console.log('Show test recipes:', showTestRecipes);
-                filterRecipes();
+                syncTypePillStates();
+                updateAllFilterUI();
             });
         }
 
@@ -234,90 +261,137 @@
             closeFilter.addEventListener('click', collapseFilter);
         }
 
-        // Dropdown toggle - Ingredients (DaisyUI details-based)
-        if (dropdown) {
-            const summary = dropdown.querySelector('summary');
-            const dropdownContent = dropdown.querySelector('.dropdown-content');
+        // Dropdown mutual exclusion & focus management
+        [
+            { el: categoryDropdown, search: categorySearch },
+            { el: ingredientDropdown, search: ingredientSearch },
+            { el: sortDropdown, search: null }
+        ].forEach(({ el, search }) => {
+            if (!el) return;
 
-            // Auto-focus search input when dropdown opens
-            dropdown.addEventListener('toggle', function () {
-                if (dropdown.open && searchInput) {
-                    setTimeout(() => {
-                        searchInput.focus();
-                    }, 100);
+            el.addEventListener('toggle', function () {
+                if (el.open) {
+                    closeAllDropdowns(el);
+                    if (search) {
+                        setTimeout(() => search.focus(), 60);
+                    }
                 }
             });
 
-            // Prevent closing when clicking inside dropdown content
-            if (dropdownContent) {
-                dropdownContent.addEventListener('click', function (e) {
+            const menu = el.querySelector('.filter-dropdown__menu');
+            if (menu) {
+                menu.addEventListener('click', function (e) {
                     e.stopPropagation();
                 });
-            }
-        }
-
-        // Dropdown toggle - Categories (DaisyUI details-based)
-        if (categoryDropdown) {
-            const summary = categoryDropdown.querySelector('summary');
-            const categoryDropdownContent = categoryDropdown.querySelector('.dropdown-content');
-
-            // Auto-focus search input when dropdown opens
-            categoryDropdown.addEventListener('toggle', function () {
-                if (categoryDropdown.open && categorySearchInput) {
-                    setTimeout(() => {
-                        categorySearchInput.focus();
-                    }, 100);
-                }
-            });
-
-            // Prevent closing when clicking inside dropdown content
-            if (categoryDropdownContent) {
-                categoryDropdownContent.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                });
-            }
-        }
-
-        // Close dropdowns when clicking outside
-        document.addEventListener('click', function (e) {
-            if (dropdown && dropdown.open && !dropdown.contains(e.target)) {
-                dropdown.open = false;
-            }
-            if (categoryDropdown && categoryDropdown.open && !categoryDropdown.contains(e.target)) {
-                categoryDropdown.open = false;
             }
         });
 
-        // Clear filters button
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function (e) {
+            [categoryDropdown, ingredientDropdown, sortDropdown].forEach(dd => {
+                if (dd && dd.open && !dd.contains(e.target)) {
+                    dd.open = false;
+                }
+            });
+        });
+
+        // Close open dropdown on Escape and return focus to its summary
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            const openDropdown = [categoryDropdown, ingredientDropdown, sortDropdown].find(dd => dd && dd.open);
+            if (openDropdown) {
+                openDropdown.open = false;
+                const summary = openDropdown.querySelector('summary');
+                if (summary) summary.focus();
+            }
+        });
+
+        // Custom sort option clicks
+        if (sortDropdown) {
+            sortDropdown.querySelectorAll('.filter-sort-option').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const value = this.getAttribute('data-sort-value') || 'default';
+                    syncSortDropdownUI(value);
+                    sortDropdown.open = false;
+                    if (sortSelect && sortSelect.value !== value) {
+                        sortSelect.value = value;
+                        sortSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    updateAllFilterUI();
+                });
+            });
+        }
+
+        // Keep custom sort dropdown synced if native select changes elsewhere
+        if (sortSelect) {
+            sortSelect.addEventListener('change', function () {
+                syncSortDropdownUI(this.value);
+                updateQuickStatus();
+                updateControlStates();
+            });
+        }
+
+        // Clear all filters button
         const clearButton = document.getElementById('clearFilters');
         if (clearButton) {
             clearButton.addEventListener('click', clearAllFilters);
         }
 
-        // Ingredient search input
-        if (searchInput) {
-            searchInput.addEventListener('input', filterIngredientList);
-            // Prevent dropdown from closing when typing
-            searchInput.addEventListener('click', function (e) {
-                e.stopPropagation();
+        // Clear individual dropdown buttons in footer
+        document.querySelectorAll('[data-clear-dropdown]').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const target = this.getAttribute('data-clear-dropdown');
+                if (target === 'category') {
+                    clearCategories();
+                } else if (target === 'ingredient') {
+                    clearIngredients();
+                }
             });
+        });
+
+        // Close ("Gotowe") buttons in dropdown footers
+        document.querySelectorAll('[data-close-dropdown]').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const dd = document.getElementById(this.getAttribute('data-close-dropdown'));
+                if (dd) {
+                    dd.open = false;
+                    const summary = dd.querySelector('summary');
+                    if (summary) summary.focus();
+                }
+            });
+        });
+
+        // Search input clear buttons
+        document.querySelectorAll('[data-clear-search]').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const inputId = this.getAttribute('data-clear-search');
+                const input = document.getElementById(inputId);
+                if (!input) return;
+                input.value = '';
+                this.hidden = true;
+                if (inputId === 'categorySearch') {
+                    filterCategoryList();
+                } else if (inputId === 'ingredientSearch') {
+                    filterIngredientList();
+                }
+                input.focus();
+            });
+        });
+
+        // Search inputs
+        if (ingredientSearch) {
+            ingredientSearch.addEventListener('input', filterIngredientList);
+            ingredientSearch.addEventListener('click', e => e.stopPropagation());
         }
 
-        // Category search input
-        if (categorySearchInput) {
-            categorySearchInput.addEventListener('input', filterCategoryList);
-            // Prevent dropdown from closing when typing
-            categorySearchInput.addEventListener('click', function (e) {
-                e.stopPropagation();
-            });
+        if (categorySearch) {
+            categorySearch.addEventListener('input', filterCategoryList);
+            categorySearch.addEventListener('click', e => e.stopPropagation());
         }
     }
 
     // Toggle filter panel
     function toggleFilter() {
-        const filterExpanded = document.getElementById('filterExpanded');
-        const filterToggle = document.getElementById('filterToggle');
-
         if (isExpanded) {
             collapseFilter();
         } else {
@@ -336,7 +410,6 @@
             filterToggle.setAttribute('aria-expanded', 'true');
             filterToggle.classList.add('is-active');
             isExpanded = true;
-            hasOpenedFilter = true;
         }
     }
 
@@ -344,6 +417,8 @@
     function collapseFilter() {
         const filterExpanded = document.getElementById('filterExpanded');
         const filterToggle = document.getElementById('filterToggle');
+
+        closeAllDropdowns();
 
         if (filterExpanded && filterToggle) {
             filterExpanded.style.display = 'none';
@@ -354,190 +429,298 @@
         }
     }
 
-    // Update quick status when collapsed
+    // Count how many non-default filters/sort are currently active
+    function getActiveFilterCount() {
+        let count = selectedCategories.size + selectedIngredients.size;
+        if (showOfficialRecipes !== true) count++;
+        if (showTestRecipes !== defaultShowTest) count++;
+        if (currentSortValue !== 'default') count++;
+        return count;
+    }
+
+    // Update trigger badges, dropdown footers, toggle badge, and clear button state
+    function updateControlStates() {
+        const catCount = selectedCategories.size;
+        const ingCount = selectedIngredients.size;
+        const activeCount = getActiveFilterCount();
+
+        const catBadge = document.getElementById('categoryBadge');
+        const catDropdown = document.getElementById('categoryDropdown');
+        const catFooter = document.getElementById('categoryFooter');
+        const catFooterCount = document.getElementById('categoryFooterCount');
+        if (catBadge) {
+            catBadge.textContent = String(catCount);
+            catBadge.hidden = catCount === 0;
+        }
+        if (catDropdown) {
+            catDropdown.classList.toggle('has-selection', catCount > 0);
+        }
+        if (catFooter) {
+            catFooter.hidden = catCount === 0;
+        }
+        if (catFooterCount) {
+            catFooterCount.textContent = `Wybrano: ${catCount}`;
+        }
+
+        const ingBadge = document.getElementById('ingredientBadge');
+        const ingDropdown = document.getElementById('ingredientDropdown');
+        const ingFooter = document.getElementById('ingredientFooter');
+        const ingFooterCount = document.getElementById('ingredientFooterCount');
+        if (ingBadge) {
+            ingBadge.textContent = String(ingCount);
+            ingBadge.hidden = ingCount === 0;
+        }
+        if (ingDropdown) {
+            ingDropdown.classList.toggle('has-selection', ingCount > 0);
+        }
+        if (ingFooter) {
+            ingFooter.hidden = ingCount === 0;
+        }
+        if (ingFooterCount) {
+            ingFooterCount.textContent = `Wybrano: ${ingCount}`;
+        }
+
+        const filterActiveCount = document.getElementById('filterActiveCount');
+        const filterToggle = document.getElementById('filterToggle');
+        if (filterActiveCount) {
+            filterActiveCount.textContent = String(activeCount);
+            filterActiveCount.hidden = activeCount === 0;
+        }
+        if (filterToggle) {
+            filterToggle.classList.toggle('has-filters', activeCount > 0);
+        }
+
+        const clearBtn = document.getElementById('clearFilters');
+        if (clearBtn) {
+            clearBtn.disabled = activeCount === 0;
+        }
+
+        const activeBar = document.getElementById('filterActiveBar');
+        if (activeBar) {
+            activeBar.hidden = (catCount + ingCount) === 0;
+        }
+    }
+
+    // Update quick status pills next to the toggle button
     function updateQuickStatus() {
         const quickStatus = document.getElementById('quickFilterStatus');
         if (!quickStatus) return;
 
-        if (selectedIngredients.size === 0) {
-            quickStatus.innerHTML = '';
-        } else {
-            const count = selectedIngredients.size;
-            const mod10 = count % 10;
-            const mod100 = count % 100;
-            const text = count === 1
-                ? 'składnik'
-                : (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
-                    ? 'składniki'
-                    : 'składników';
-            quickStatus.innerHTML = `<span class="tag is-primary is-light">${count} ${text}</span>`;
+        const pills = [];
+
+        if (selectedCategories.size > 0) {
+            const count = selectedCategories.size;
+            pills.push(`<span class="filter-status-pill"><i class="fas fa-folder-open" aria-hidden="true"></i>${count} ${pluralizeCategory(count)}</span>`);
         }
+
+        if (selectedIngredients.size > 0) {
+            const count = selectedIngredients.size;
+            pills.push(`<span class="filter-status-pill"><i class="fas fa-carrot" aria-hidden="true"></i>${count} ${pluralizeIngredient(count)}</span>`);
+        }
+
+        if (showOfficialRecipes !== true || showTestRecipes !== defaultShowTest) {
+            if (showOfficialRecipes && showTestRecipes) {
+                pills.push('<span class="filter-status-pill"><i class="fas fa-layer-group" aria-hidden="true"></i>Oficjalne + testowe</span>');
+            } else if (!showOfficialRecipes && showTestRecipes) {
+                pills.push('<span class="filter-status-pill"><i class="fas fa-flask" aria-hidden="true"></i>Tylko testowe</span>');
+            } else if (showOfficialRecipes && !showTestRecipes) {
+                pills.push('<span class="filter-status-pill"><i class="fas fa-check-circle" aria-hidden="true"></i>Tylko oficjalne</span>');
+            } else {
+                pills.push('<span class="filter-status-pill"><i class="fas fa-eye-slash" aria-hidden="true"></i>Wszystkie ukryte</span>');
+            }
+        }
+
+        if (currentSortValue !== 'default') {
+            pills.push(`<span class="filter-status-pill"><i class="fas fa-arrow-down-wide-short" aria-hidden="true"></i>${SORT_LABELS[currentSortValue]}</span>`);
+        }
+
+        quickStatus.innerHTML = pills.join('');
     }
 
-    // Update the display of selected ingredients as tags
+    // Create a removable chip element
+    function createChip(labelText, modifierClass, onRemove) {
+        const chip = document.createElement('span');
+        chip.className = `filter-chip ${modifierClass}`;
+
+        const text = document.createElement('span');
+        text.textContent = labelText;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'filter-chip__remove';
+        removeBtn.setAttribute('aria-label', `Usuń filtr: ${labelText}`);
+        removeBtn.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+        removeBtn.addEventListener('click', onRemove);
+
+        chip.appendChild(text);
+        chip.appendChild(removeBtn);
+        return chip;
+    }
+
+    // Update the display of selected ingredients as removable chips
     function updateSelectedDisplay() {
         const container = document.getElementById('selectedIngredients');
         if (!container) return;
 
         container.innerHTML = '';
-
-        if (selectedIngredients.size === 0) {
-            return;
-        }
-
         selectedIngredients.forEach(ingredient => {
-            const tagControl = document.createElement('div');
-            tagControl.className = 'control';
-
-            const tags = document.createElement('div');
-            tags.className = 'tags has-addons';
-
-            const tag = document.createElement('span');
-            tag.className = 'tag is-primary';
-            tag.textContent = capitalizeFirst(ingredient);
-
-            const deleteBtn = document.createElement('a');
-            deleteBtn.className = 'tag is-delete';
-            deleteBtn.addEventListener('click', () => removeIngredient(ingredient));
-
-            tags.appendChild(tag);
-            tags.appendChild(deleteBtn);
-            tagControl.appendChild(tags);
-            container.appendChild(tagControl);
+            const chip = createChip(capitalizeFirst(ingredient), 'filter-chip--ingredient', () => removeIngredient(ingredient));
+            container.appendChild(chip);
         });
     }
 
-    // Update the display of selected categories as tags
+    // Update the display of selected categories as removable chips
     function updateSelectedCategoriesDisplay() {
         const container = document.getElementById('selectedCategories');
         if (!container) return;
 
         container.innerHTML = '';
-
-        if (selectedCategories.size === 0) {
-            return;
-        }
-
         selectedCategories.forEach(category => {
-            const tagControl = document.createElement('div');
-            tagControl.className = 'control';
-
-            const tags = document.createElement('div');
-            tags.className = 'tags has-addons';
-
-            const tag = document.createElement('span');
-            tag.className = 'tag is-info';
-            tag.textContent = capitalizeFirst(category);
-
-            const deleteBtn = document.createElement('a');
-            deleteBtn.className = 'tag is-delete';
-            deleteBtn.addEventListener('click', () => removeCategory(category));
-
-            tags.appendChild(tag);
-            tags.appendChild(deleteBtn);
-            tagControl.appendChild(tags);
-            container.appendChild(tagControl);
+            const chip = createChip(capitalizeFirst(category), 'filter-chip--category', () => removeCategory(category));
+            container.appendChild(chip);
         });
+    }
+
+    // Refresh all filter UI pieces and re-filter recipe cards
+    function updateAllFilterUI() {
+        updateSelectedCategoriesDisplay();
+        updateSelectedDisplay();
+        updateQuickStatus();
+        updateControlStates();
+        filterRecipes();
     }
 
     // Remove a specific ingredient from selection
     function removeIngredient(ingredient) {
         selectedIngredients.delete(ingredient);
 
-        // Uncheck the checkbox
-        const checkboxes = document.querySelectorAll('#ingredientList input[type="checkbox"]');
-        checkboxes.forEach(checkbox => {
+        document.querySelectorAll('#ingredientList input[type="checkbox"]').forEach(checkbox => {
             if (checkbox.value === ingredient) {
                 checkbox.checked = false;
+                const option = checkbox.closest('.filter-dropdown__option');
+                if (option) option.classList.remove('is-selected');
             }
         });
 
-        updateSelectedDisplay();
-        updateQuickStatus();
-        filterRecipes();
+        updateAllFilterUI();
     }
 
     // Remove a specific category from selection
     function removeCategory(category) {
         selectedCategories.delete(category);
 
-        // Uncheck the checkbox
-        const checkboxes = document.querySelectorAll('#categoryList input[type="checkbox"]');
-        checkboxes.forEach(checkbox => {
+        document.querySelectorAll('#categoryList input[type="checkbox"]').forEach(checkbox => {
             if (checkbox.value === category) {
                 checkbox.checked = false;
+                const option = checkbox.closest('.filter-dropdown__option');
+                if (option) option.classList.remove('is-selected');
             }
         });
 
-        updateSelectedCategoriesDisplay();
-        filterRecipes();
+        updateAllFilterUI();
     }
 
-    // Clear all selected filters
+    // Clear only categories
+    function clearCategories() {
+        selectedCategories.clear();
+        document.querySelectorAll('#categoryList input[type="checkbox"]').forEach(checkbox => {
+            checkbox.checked = false;
+            const option = checkbox.closest('.filter-dropdown__option');
+            if (option) option.classList.remove('is-selected');
+        });
+        updateAllFilterUI();
+    }
+
+    // Clear only ingredients
+    function clearIngredients() {
+        selectedIngredients.clear();
+        document.querySelectorAll('#ingredientList input[type="checkbox"]').forEach(checkbox => {
+            checkbox.checked = false;
+            const option = checkbox.closest('.filter-dropdown__option');
+            if (option) option.classList.remove('is-selected');
+        });
+        updateAllFilterUI();
+    }
+
+    // Clear all selected filters, reset recipe type toggles to page defaults, and reset sort
     function clearAllFilters() {
         selectedIngredients.clear();
         selectedCategories.clear();
 
-        // Uncheck all ingredient checkboxes
-        const ingredientCheckboxes = document.querySelectorAll('#ingredientList input[type="checkbox"]');
-        ingredientCheckboxes.forEach(checkbox => {
+        document.querySelectorAll('#ingredientList input[type="checkbox"], #categoryList input[type="checkbox"]').forEach(checkbox => {
             checkbox.checked = false;
+            const option = checkbox.closest('.filter-dropdown__option');
+            if (option) option.classList.remove('is-selected');
         });
 
-        // Uncheck all category checkboxes
-        const categoryCheckboxes = document.querySelectorAll('#categoryList input[type="checkbox"]');
-        categoryCheckboxes.forEach(checkbox => {
-            checkbox.checked = false;
-        });
+        // Clear search inputs inside dropdowns
+        const categorySearch = document.getElementById('categorySearch');
+        const ingredientSearch = document.getElementById('ingredientSearch');
+        if (categorySearch) {
+            categorySearch.value = '';
+            filterCategoryList();
+        }
+        if (ingredientSearch) {
+            ingredientSearch.value = '';
+            filterIngredientList();
+        }
 
-        updateSelectedDisplay();
-        updateSelectedCategoriesDisplay();
-        updateQuickStatus();
-        filterRecipes();
+        // Reset recipe type toggles to page defaults
+        showOfficialRecipes = true;
+        showTestRecipes = defaultShowTest;
+        const officialCheckbox = document.getElementById('showOfficialCheckbox');
+        const testCheckbox = document.getElementById('showTestCheckbox');
+        if (officialCheckbox) officialCheckbox.checked = showOfficialRecipes;
+        if (testCheckbox) testCheckbox.checked = showTestRecipes;
+        syncTypePillStates();
+
+        // Reset sort to default without reloading the page
+        const sortSelect = document.getElementById('sortSelect');
+        if (sortSelect && sortSelect.value !== 'default') {
+            sortSelect.value = 'default';
+            syncSortDropdownUI('default');
+            sortSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+            syncSortDropdownUI('default');
+        }
+
+        updateAllFilterUI();
     }
 
-    // Filter the category list based on search input
+    // Filter a dropdown option list based on search input
+    function filterDropdownList(inputId, listSelector, emptyId) {
+        const searchInput = document.getElementById(inputId);
+        if (!searchInput) return;
+
+        const clearBtn = document.querySelector(`[data-clear-search="${inputId}"]`);
+        const rawValue = searchInput.value;
+        if (clearBtn) {
+            clearBtn.hidden = rawValue.length === 0;
+        }
+
+        const searchTerm = rawValue.toLowerCase().trim();
+        const items = document.querySelectorAll(`${listSelector} .filter-dropdown__option`);
+        let visibleCount = 0;
+
+        items.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            const matches = text.includes(searchTerm);
+            item.style.display = matches ? '' : 'none';
+            if (matches) visibleCount++;
+        });
+
+        const emptyEl = document.getElementById(emptyId);
+        if (emptyEl) {
+            emptyEl.hidden = items.length === 0 || visibleCount > 0;
+        }
+    }
+
     function filterCategoryList() {
-        const searchInput = document.getElementById('categorySearch');
-        if (!searchInput) return;
-
-        const searchTerm = searchInput.value.toLowerCase().trim();
-        const categoryItems = document.querySelectorAll('#categoryList .dropdown-item');
-
-        categoryItems.forEach(item => {
-            const label = item.querySelector('label');
-            if (!label) return;
-
-            const categoryText = label.textContent.toLowerCase();
-
-            if (categoryText.includes(searchTerm)) {
-                item.style.display = 'block';
-            } else {
-                item.style.display = 'none';
-            }
-        });
+        filterDropdownList('categorySearch', '#categoryList', 'categoryEmpty');
     }
 
-    // Filter the ingredient list based on search input
     function filterIngredientList() {
-        const searchInput = document.getElementById('ingredientSearch');
-        if (!searchInput) return;
-
-        const searchTerm = searchInput.value.toLowerCase().trim();
-        const ingredientItems = document.querySelectorAll('#ingredientList .dropdown-item');
-
-        ingredientItems.forEach(item => {
-            const label = item.querySelector('label');
-            if (!label) return;
-
-            const ingredientText = label.textContent.toLowerCase();
-
-            if (ingredientText.includes(searchTerm)) {
-                item.style.display = 'block';
-            } else {
-                item.style.display = 'none';
-            }
-        });
+        filterDropdownList('ingredientSearch', '#ingredientList', 'ingredientEmpty');
     }
 
     // Filter recipes based on selected categories, ingredients AND recipe type (official/test)
@@ -552,24 +735,14 @@
             const isReadyToTest = readyToTestAttr === 'true' || readyToTestAttr === 'True';
             let shouldShow = true;
 
-            // Always hide actual drafts (draft: true) - they should never show
             if (isDraft) {
                 shouldShow = false;
-            }
-            // Check recipe type filters
-            else if (isReadyToTest) {
-                // This is a test recipe - show only if test checkbox is checked
-                if (!showTestRecipes) {
-                    shouldShow = false;
-                }
+            } else if (isReadyToTest) {
+                if (!showTestRecipes) shouldShow = false;
             } else {
-                // This is an official recipe - show only if official checkbox is checked
-                if (!showOfficialRecipes) {
-                    shouldShow = false;
-                }
+                if (!showOfficialRecipes) shouldShow = false;
             }
 
-            // Apply category filter if recipes passed the type filter
             if (shouldShow && selectedCategories.size > 0) {
                 if (!categoriesAttr || categoriesAttr === 'null') {
                     shouldShow = false;
@@ -579,15 +752,8 @@
                         if (!Array.isArray(recipeCategories)) {
                             shouldShow = false;
                         } else {
-                            // Normalize recipe categories for comparison
-                            const normalizedRecipeCategories = recipeCategories.map(
-                                c => c.trim().toLowerCase()
-                            );
-
-                            // Check if recipe contains ANY selected category
-                            shouldShow = Array.from(selectedCategories).some(
-                                selectedCat => normalizedRecipeCategories.includes(selectedCat)
-                            );
+                            const normalized = recipeCategories.map(c => c.trim().toLowerCase());
+                            shouldShow = Array.from(selectedCategories).some(cat => normalized.includes(cat));
                         }
                     } catch (e) {
                         shouldShow = false;
@@ -595,7 +761,6 @@
                 }
             }
 
-            // Apply ingredient filter if recipes passed previous filters
             if (shouldShow && selectedIngredients.size > 0) {
                 if (!ingredientsAttr || ingredientsAttr === 'null') {
                     shouldShow = false;
@@ -605,15 +770,8 @@
                         if (!Array.isArray(recipeIngredients)) {
                             shouldShow = false;
                         } else {
-                            // Normalize recipe ingredients for comparison
-                            const normalizedRecipeIngredients = recipeIngredients.map(
-                                i => i.trim().toLowerCase()
-                            );
-
-                            // Check if recipe contains ALL selected ingredients
-                            shouldShow = Array.from(selectedIngredients).every(
-                                selectedIng => normalizedRecipeIngredients.includes(selectedIng)
-                            );
+                            const normalized = recipeIngredients.map(i => i.trim().toLowerCase());
+                            shouldShow = Array.from(selectedIngredients).every(ing => normalized.includes(ing));
                         }
                     } catch (e) {
                         shouldShow = false;
@@ -632,43 +790,59 @@
         updateResultsCount(visibleCount);
     }
 
-    // Update the results count message
+    // Update the results count pill in the panel header
     function updateResultsCount(visibleCount = null) {
         const resultsCount = document.getElementById('resultsCount');
+        const resultsPill = document.getElementById('filterResults');
         if (!resultsCount) return;
 
         const count = visibleCount !== null ? visibleCount : totalRecipes;
 
-        // Determine what's being shown
         let statusText = '';
         if (showOfficialRecipes && showTestRecipes) {
-            statusText = 'Pokazuję wszystkie przepisy';
+            statusText = 'Wszystkie';
         } else if (showOfficialRecipes && !showTestRecipes) {
-            statusText = 'Pokazuję oficjalne przepisy';
+            statusText = 'Oficjalne';
         } else if (!showOfficialRecipes && showTestRecipes) {
-            statusText = 'Pokazuję przepisy testowe';
+            statusText = 'Testowe';
         } else {
-            statusText = 'Wszystkie filtry wyłączone';
+            statusText = 'Ukryte';
         }
 
+        const hasSelection = selectedIngredients.size > 0 || selectedCategories.size > 0;
+
         if (count === 0) {
-            resultsCount.textContent = 'Nie znaleziono przepisów spełniających kryteria';
-            resultsCount.parentElement.classList.add('is-warning');
-        } else if (selectedIngredients.size === 0) {
-            resultsCount.textContent = `${statusText} (${count})`;
-            resultsCount.parentElement.classList.remove('is-warning');
+            resultsCount.textContent = 'Brak pasujących przepisów';
+            if (resultsPill) resultsPill.classList.add('is-warning');
+        } else if (!hasSelection) {
+            resultsCount.textContent = `${statusText}: ${count}`;
+            if (resultsPill) resultsPill.classList.remove('is-warning');
         } else {
-            resultsCount.textContent = `${statusText}: ${count} z ${totalRecipes}`;
-            resultsCount.parentElement.classList.remove('is-warning');
+            resultsCount.textContent = `${count} z ${totalRecipes}`;
+            if (resultsPill) resultsPill.classList.remove('is-warning');
         }
     }
 
-    // Utility: Capitalize first letter
+    function pluralizeIngredient(count) {
+        const mod10 = count % 10;
+        const mod100 = count % 100;
+        if (count === 1) return 'składnik';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'składniki';
+        return 'składników';
+    }
+
+    function pluralizeCategory(count) {
+        const mod10 = count % 10;
+        const mod100 = count % 100;
+        if (count === 1) return 'kategoria';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'kategorie';
+        return 'kategorii';
+    }
+
     function capitalizeFirst(str) {
         return str.charAt(0).toUpperCase() + str.slice(1);
     }
 
-    // Initialize when DOM is ready
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
