@@ -17,7 +17,6 @@ tags:
   - proteinowe
 tagline: Tradycyjna ryba po grecku z dorsza pod aromatyczną warzywną smażonką z marchewki, pietruszki, selera, pora i cebuli z dodatkiem koncentratu pomidorowego, tartego jabłka i soku z cytryny – idealna na ciepło i na zimno.
 ingredients:
-  - filet z dorsza
   - marchewka
   - korzeń pietruszki
   - korzeń selera
@@ -25,11 +24,8 @@ ingredients:
   - masło
   - koncentrat pomidorowy
   - jabłko
+  - filet z dorsza
 shopping_ingredients:
-  - name: filet z dorsza
-    amount: 1250
-    unit: g
-    note: 1–1,5 kg
   - name: marchewka
     amount: 6
     unit: szt.
@@ -81,6 +77,10 @@ shopping_ingredients:
     amount: 2
     unit: łyżki
     note: ok. 30 ml, do skropienia na koniec
+  - name: filet z dorsza
+    amount: 1250
+    unit: g
+    note: 1–1,5 kg
 servings: 8
 prep_time: 25
 cook: true
@@ -102,9 +102,6 @@ fodmap:
 
 ## Składniki
 
-### Ryba
-- 1–1,5 kg filetów z dorsza
-
 ### Smażonka
 - 6 dużych marchewek (ok. 600 g)
 - 3–4 pietruszki korzeń (ok. 280 g)
@@ -124,24 +121,26 @@ fodmap:
 - 1–2 jabłka, starte na tarce (ok. 225 g)
 - ok. 2 łyżki soku z cytryny (ok. 30 ml)
 
+### Ryba
+- 1–1,5 kg filetów z dorsza
+
 ## Sposób przygotowania
 
-1. **Przygotowanie ryby:** Filety z dorsza osusz ręcznikiem papierowym, pokrój na mniejsze kawałki i dopraw solą oraz pieprzem. Usmaż kawałki ryby na rozgrzanej patelni (na odrobinie oleju), a następnie przełóż na ręcznik papierowy, aby odsączyć nadmiar tłuszczu.
-2. **Przygotowanie warzyw:** Cebulę i jasne części pora pokrój w piórka. Marchewki, pietruszki i korzeń selera obierz i zetrzyj na tarce na grube wiórki. Jabłka zetrzyj na tarce (na końcu przygotowań lub tuż przed dodaniem, aby nie ściemniały).
-3. **Smażenie bazy warzywnej:** Na patelni lub w dużym garnku rozpuść 2 łyżki masła z odrobiną oleju. Wrzuć pokrojone por i cebulę i zeszklij je na umiarkowanym ogniu.
-4. **Dodanie warzyw korzeniowych:** Dodaj starte marchewki, pietruszki i seler. Całość wymieszaj i smaż chwilę, aż warzywa lekko zmiękną.
-5. **Duszenie smażonki:** Dodaj sól, pieprz, liście laurowe, ziele angielskie, odrobinę papryki słodkiej mielonej oraz koncentrat pomidorowy. Podlej całość ok. 300 ml wody, dokładnie wymieszaj i duś pod przykryciem na wolnym ogniu przez ok. **20 minut** (do miękkości warzyw).
-6. **Wykończenie jabłkiem i cytryną:** Pod koniec duszenia (lub po zdjęciu z ognia) dodaj starte jabłko, skrop całość ok. 2 łyżkami soku z cytryny i dokładnie wymieszaj. W razie potrzeby dopraw jeszcze do smaku solą i pieprzem.
+1. **Przygotowanie warzyw:** Cebulę i jasne części pora pokrój w piórka. Marchewki, pietruszki i korzeń selera obierz i zetrzyj na tarce na grube wiórki. Jabłka zetrzyj na tarce (na końcu przygotowań lub tuż przed dodaniem, aby nie ściemniały).
+2. **Smażenie bazy warzywnej:** Na patelni lub w dużym garnku rozpuść 2 łyżki masła z odrobiną oleju. Wrzuć pokrojone por i cebulę i zeszklij je na umiarkowanym ogniu.
+3. **Dodanie warzyw korzeniowych:** Dodaj starte marchewki, pietruszki i seler. Całość wymieszaj i smaż chwilę, aż warzywa lekko zmiękną.
+4. **Duszenie smażonki:** Dodaj sól, pieprz, liście laurowe, ziele angielskie, odrobinę papryki słodkiej mielonej oraz koncentrat pomidorowy. Podlej całość ok. 300 ml wody, dokładnie wymieszaj i duś pod przykryciem na wolnym ogniu przez ok. **20 minut** (do miękkości warzyw).
+5. **Wykończenie jabłkiem i cytryną:** Pod koniec duszenia (lub po zdjęciu z ognia) dodaj starte jabłko, skrop całość ok. 2 łyżkami soku z cytryny i dokładnie wymieszaj. W razie potrzeby dopraw jeszcze do smaku solą i pieprzem.
+6. **Przygotowanie ryby:** Filety z dorsza osusz ręcznikiem papierowym, pokrój na mniejsze kawałki i dopraw solą oraz pieprzem. Usmaż kawałki ryby na rozgrzanej patelni (na odrobinie oleju), a następnie przełóż na ręcznik papierowy, aby odsączyć nadmiar tłuszczu.
 7. **Układanie warstwami:** Na dno naczynia ułóż cienką warstwę ciepłej smażonki warzywnej, następnie ułóż kawałki dorsza i przykryj je pozostałymi warzywami. Podawaj na ciepło lub po schłodzeniu na zimno.
 
 > [!NOTE] Informacja o modyfikacji względem oryginału (`@obiaddlataty`)
-> Oryginalna rolka z Instagrama wykorzystuje mniejszą porcję składników oraz **ciasto naleśnikowe** do panierowania dorsza (200 g mąki pszennej, 150 ml mleka, 2 jajka, sól, olej do smażenia) i suszone pomidory z wędzoną papryką oraz oregano w smażonce. Ten przepis zawiera zmodyfikowaną listę składników według Anny Pskit (bez ciasta naleśnikowego, za to z tartym jabłkiem i sokiem z cytryny na koniec). Jeśli chcesz usmażyć dorsza w cieście naleśnikowym z oryginału, możesz wymieszać składniki na ciasto ręcznie, zanurzać w nim kawałki ryby i smażyć na rozgrzanym oleju rzepakowym przed odsączeniem na ręczniku papierowym.
+> Oryginalna rolka z Instagrama wykorzystuje mniejszą porcję składników oraz **ciasto naleśnikowe** do panierowania dorsza (200 g mąki pszennej, 150 ml mleka, 2 jajka, sól, olej do smażenia) i suszone pomidory z wędzoną papryką oraz oregano w smażonce. Ten przepis zawiera zmodyfikowaną listę składników według naszego przepisu (bez ciasta naleśnikowego, za to z tartym jabłkiem i sokiem z cytryny na koniec). Jeśli chcesz usmażyć dorsza w cieście naleśnikowym z oryginału, możesz wymieszać składniki na ciasto ręcznie, zanurzać w nim kawałki ryby i smażyć na rozgrzanym oleju rzepakowym przed odsączeniem na ręczniku papierowym.
 
 ## Podsumowanie wartości odżywczych (całe danie)
 
 | Składnik | Ilość (g) | Kalorie (kcal) | Białko (g) | Tłuszcze (g) | Węglowodany (g) |
 |---|---:|---:|---:|---:|---:|
-| Filet z dorsza (1–1,5 kg) | 1250 | 1025 | 222.5 | 8.8 | 0.0 |
 | Marchewka (6 dużych szt.) | 600 | 246 | 5.4 | 1.2 | 57.6 |
 | Korzeń pietruszki (3–4 szt.) | 280 | 154 | 7.3 | 1.4 | 29.4 |
 | Korzeń selera (kawałek) | 150 | 63 | 2.3 | 0.5 | 13.8 |
@@ -155,6 +154,7 @@ fodmap:
 | Liście laurowe (2 szt.) i ziele angielskie (4 kulki) | 2 | 3 | 0.1 | 0.1 | 0.5 |
 | Jabłko starte (1–2 szt.) | 225 | 117 | 0.7 | 0.5 | 31.1 |
 | Sok z cytryny (ok. 2 łyżki) | 30 | 7 | 0.1 | 0.1 | 2.1 |
+| Filet z dorsza (1–1,5 kg) | 1250 | 1025 | 222.5 | 8.8 | 0.0 |
 | **RAZEM:** | **3299** | **2118** | **248.5** | **49.6** | **175.1** |
 
 ---
