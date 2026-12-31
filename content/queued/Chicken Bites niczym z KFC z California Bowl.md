@@ -94,24 +94,33 @@ fodmap:
 ---
 
 ## Składniki
-*   Polędwiczki kurczaka (ok. 450g)
-*   Mąka pszenna (ok. 25g)
-*   Jedno jajko
-*   Mleko (ok. 50ml)
-*   Musztarda sarepska (20g)
-*   Mieszanka do kurczaka (1.5 łyżki)
-*   Zioła (mieszanka oregano, bazylii)
-*   Czosnek (do smaku)
-*   Papryka pikantna (do smaku)
-*   Sól i pieprz do smaku
-*   Oliwa z oliwek do smażenia (ok. 60-70ml)
-*   Ryż parboiled (210g)
-*   Awokado (1 sztuka)
-*   Ananas (3 półplasterki)
-*   Pomidor (1 sztuka)
-*   Sałata (garść)
-*   Sos teriyaki (domowy lub kupny)
-*   Sezam biały (do posypania)
+
+### Kurczak
+- Polędwiczki kurczaka (ok. 450g)
+
+### Marynata
+- Mleko (ok. 50ml)
+- Jajko (1 szt.)
+- Musztarda sarepska (20g)
+- Mieszanka do kurczaka (1.5 łyżki)
+- Zioła (mieszanka oregano, bazylii)
+- Czosnek (do smaku)
+- Papryka pikantna (do smaku)
+- Sól i pieprz (do smaku)
+- Mąka pszenna (część z ok. 25g – do uzyskania konsystencji gęstej śmietany)
+
+### Panierka i smażenie
+- Mąka pszenna (pozostała część z ok. 25g – do obtoczenia)
+- Oliwa z oliwek do smażenia (ok. 60-70ml)
+
+### California Bowl
+- Ryż parboiled (210g)
+- Sos teriyaki (domowy lub kupny – do posmarowania ryżu i polania na wierzch)
+- Awokado (1 sztuka)
+- Ananas (3 półplasterki)
+- Pomidor (1 sztuka)
+- Sałata (garść)
+- Sezam biały (do posypania)
 
 ## Sposób przygotowania
 1.  **Przygotowanie mięsa:** Polędwiczki pokroić w kostkę o boku 2.5-3 cm. Wyciągnąć z lodówki wcześniej, aby nabrały temperatury pokojowej.
