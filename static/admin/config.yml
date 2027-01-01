@@ -148,6 +148,7 @@ _shared_fields:
       - { label: "ciastka lotus biscoff", value: "ciastka lotus biscoff" }
       - { label: "ciastka oreo", value: "ciastka oreo" }
       - { label: "ciastka owsiane", value: "ciastka owsiane" }
+      - { label: "ciasto do pizzy", value: "ciasto do pizzy" }
       - { label: "ciecierzyca", value: "ciecierzyca" }
       - { label: "coleslaw", value: "coleslaw" }
       - { label: "crème fraîche", value: "crème fraîche" }

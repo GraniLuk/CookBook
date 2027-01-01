@@ -3,13 +3,12 @@ title: "Sałatka z makaronem, ananasem i szynką"
 author: "Ania Gotuje"
 categories: salatki
 draft: false
-readyToTest: true
-queued: true
-priority: 1
+readyToTest: false
+queued: false
 favourite: false
 link: https://aniagotuje.pl/przepis/salatka-z-ananasem
 recipe_image: images/recipe-headers/salatka-z-makaronem-ananasem-i-szynka.avif
-date: 2026-09-10T16:26:00+00:00
+date: 2027-01-01T12:19:00+01:00
 tags:
   - szybkie
   - goście
