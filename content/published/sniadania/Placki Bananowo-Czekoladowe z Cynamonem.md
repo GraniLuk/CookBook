@@ -4,10 +4,12 @@ author: Policzona Szama
 categories: śniadania
 subcategories: słodkie
 draft: false
-readyToTest: true
+readyToTest: false
+queued: false
+favourite: false
 link: https://www.youtube.com/watch?v=7WBWsXO6G3g
 recipe_image: images/recipe-headers/placki_banan_czekolada.avif
-date: 2025-10-31 12:00:00+00:00
+date: 2027-01-01T19:29:00+01:00
 tags:
 - szybkie
 - przekąska
